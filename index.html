@@ -2,419 +2,105 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>TV Tubo Nostalgia - Anos 90</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Sintonizar 90</title>
 <style>
-  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    background: #141210;
-    color: #eee;
-    font-family: 'Courier New', Courier, monospace;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    min-height: 100vh;
-    overflow: hidden;
-    touch-action: none;
-  }
-
-  .antenna-zone {
-    position: relative;
-    width: 320px;
-    height: 140px;
-    margin-bottom: -15px;
-    z-index: 1;
-  }
-  .antenna-base {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 70px;
-    height: 25px;
-    background: #222;
-    border-radius: 15px 15px 0 0;
-    border: 2px solid #444;
-  }
-  .rod {
-    position: absolute;
-    bottom: 15px;
-    width: 14px;
-    height: 135px;
-    transform-origin: bottom center;
-    cursor: grab;
-    display: flex;
-    justify-content: center;
-  }
-  .rod-metal {
-    width: 6px;
-    height: 100%;
-    background: linear-gradient(90deg, #888, #fff, #666);
-    border-radius: 3px;
-  }
-  #rod-left { left: 141px; transform: rotate(-35deg); }
-  #rod-right { left: 165px; transform: rotate(35deg); }
-
-  .rod-tip {
-    position: absolute;
-    top: -6px;
-    width: 16px;
-    height: 16px;
-    background: #ccc;
-    border-radius: 50%;
-    box-shadow: 0 0 5px #000;
-  }
-
-  .bombril-attached {
-    position: absolute;
-    top: -18px;
-    width: 34px;
-    height: 26px;
-    background: radial-gradient(circle, #aaa 20%, #555 70%, #222 100%);
-    border-radius: 45% 55% 60% 40%;
-    box-shadow: 0 0 8px rgba(255,255,255,0.4);
-    display: none;
-    pointer-events: none;
-  }
-
-  .tv-cabinet {
-    position: relative;
-    z-index: 2;
-    background: linear-gradient(145deg, #4a3525, #2b1d12);
-    padding: 20px;
-    border-radius: 28px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.9), inset 0 2px 5px rgba(255,255,255,0.2);
-    border: 4px solid #1f140c;
-    display: flex;
-    gap: 15px;
-    max-width: 95vw;
-  }
-
-  .crt-bezel {
-    background: #111;
-    padding: 12px;
-    border-radius: 30px;
-    box-shadow: inset 0 0 25px #000;
-  }
-  .crt-screen {
-    position: relative;
-    width: 480px;
-    height: 360px;
-    max-width: 58vw;
-    max-height: 45vw;
-    background: #050505;
-    border-radius: 35px / 25px;
-    overflow: hidden;
-    box-shadow: inset 0 0 40px rgba(0,0,0,0.9);
-  }
-
-  video {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  #static-canvas {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    pointer-events: none;
-    opacity: 0.8;
-    mix-blend-mode: screen;
-  }
-
-  .crt-overlay {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
-                radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.6) 100%);
-    background-size: 100% 4px, 100% 100%;
-    pointer-events: none;
-  }
-
-  .osd {
-    position: absolute;
-    top: 15px;
-    left: 18px;
-    color: #00ff00;
-    font-size: 16px;
-    font-weight: bold;
-    text-shadow: 2px 2px #000;
-    pointer-events: none;
-  }
-
-  .tv-off {
-    position: absolute;
-    top: 0; left: 0;
-    width: 100%; height: 100%;
-    background: #080808;
-    z-index: 10;
-  }
-
-  .control-panel {
-    width: 95px;
-    background: #1c1c1c;
-    border-radius: 15px;
-    padding: 12px 8px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    border: 2px solid #333;
-  }
-
-  .btn-retro {
-    width: 100%;
-    padding: 10px 4px;
-    background: #333;
-    color: #fff;
-    border: 2px solid #555;
-    border-radius: 8px;
-    font-family: inherit;
-    font-weight: bold;
-    cursor: pointer;
-    box-shadow: 0 4px #111;
-    margin-bottom: 8px;
-    font-size: 11px;
-  }
-  .btn-retro:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px #111;
-  }
-  .btn-power { background: #8b0000; border-color: #ff4444; }
-  
-  .signal-meter {
-    width: 100%;
-    text-align: center;
-    font-size: 10px;
-    color: #aaa;
-  }
-  .meter-bar {
-    width: 100%;
-    height: 10px;
-    background: #000;
-    border: 1px solid #444;
-    margin-top: 4px;
-    border-radius: 4px;
-    overflow: hidden;
-  }
-  #meter-fill {
-    width: 10%;
-    height: 100%;
-    background: #00ff00;
-    transition: width 0.2s, background 0.2s;
-  }
-
-  .table-items {
-    margin-top: 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    align-items: center;
-    background: rgba(255,255,255,0.05);
-    padding: 12px 18px;
-    border-radius: 12px;
-    max-width: 90vw;
-  }
-  .bombril-btn {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: #2b2b2b;
-    border: 2px dashed #888;
-    color: #fff;
-    padding: 10px 15px;
-    border-radius: 10px;
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 13px;
-  }
-  .bombril-btn.active {
-    border-color: #00ff00;
-    background: #1b331b;
-  }
-  .bombril-icon {
-    width: 24px;
-    height: 18px;
-    background: radial-gradient(circle, #bbb, #555);
-    border-radius: 40%;
-    display: inline-block;
-  }
-  .instructions {
-    font-size: 11px;
-    color: #bbb;
-    text-align: center;
-    line-height: 1.4;
-  }
+*{box-sizing:border-box;user-select:none}
+body{margin:0;background:#141210;color:#fff;font-family:monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;touch-action:none}
+.ant{position:relative;width:260px;height:110px;margin-bottom:-12px}
+.base{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60px;height:20px;background:#222;border-radius:12px 12px 0 0}
+.rod{position:absolute;bottom:10px;width:24px;height:110px;transform-origin:bottom center;display:flex;justify-content:center}
+.bar{width:6px;height:100%;background:#ccc;border-radius:3px}
+#rL{left:108px;transform:rotate(-35deg)}
+#rR{left:128px;transform:rotate(35deg)}
+.bmb{position:absolute;top:-14px;width:30px;height:22px;background:radial-gradient(#bbb,#444);border-radius:50%;display:none}
+.tv{background:#3b2818;padding:15px;border-radius:24px;border:4px solid #1f140c;display:flex;gap:10px;z-index:2}
+.scr{position:relative;width:220px;height:170px;background:#080808;border-radius:22px;overflow:hidden;border:8px solid #111}
+canvas{width:100%;height:100%;display:block}
+.osd{position:absolute;top:10px;left:12px;color:#0f0;font-weight:bold;text-shadow:1px 1px #000}
+.off{position:absolute;inset:0;background:#080808;z-index:5}
+.pnl{width:75px;background:#1c1c1c;border-radius:12px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
+button{width:100%;padding:8px 2px;background:#333;color:#fff;border:1px solid #666;border-radius:6px;font-family:inherit;font-weight:bold;font-size:11px;margin-bottom:5px}
+.pwr{background:#800}.pwr.on{background:#060}
+.bar-bg{width:100%;height:8px;background:#000;margin-top:3px}
+#fill{width:0;height:100%;background:#0f0}
+.box{margin-top:15px;text-align:center}
+.bbtn{width:auto;padding:10px 16px;border:2px dashed #888;background:#222}
+.bbtn.on{border-color:#0f0;background:#131}
 </style>
 </head>
 <body>
-
-  <div class="antenna-zone" id="antenna-zone">
-    <div class="rod" id="rod-left">
-      <div class="rod-metal"></div>
-      <div class="rod-tip"></div>
-      <div class="bombril-attached" id="bombril-left"></div>
-    </div>
-    <div class="rod" id="rod-right">
-      <div class="rod-metal"></div>
-      <div class="rod-tip"></div>
-      <div class="bombril-attached" id="bombril-right"></div>
-    </div>
-    <div class="antenna-base"></div>
+<div class="ant">
+  <div class="rod" id="rL"><div class="bar"></div><div class="bmb" id="bL"></div></div>
+  <div class="rod" id="rR"><div class="bar"></div><div class="bmb" id="bR"></div></div>
+  <div class="base"></div>
+</div>
+<div class="tv">
+  <div class="scr">
+    <canvas id="c" width="220" height="170"></canvas>
+    <div class="osd" id="osd">CH 02</div>
+    <div class="off" id="off"></div>
   </div>
-
-  <div class="tv-cabinet">
-    <div class="crt-bezel">
-      <div class="crt-screen">
-        <video id="tv-video" loop playsinline crossorigin="anonymous"></video>
-        <canvas id="static-canvas"></canvas>
-        <div class="crt-overlay"></div>
-        <div class="osd" id="osd-text">CH 02</div>
-        <div class="tv-off" id="tv-off-screen"></div>
-      </div>
-    </div>
-
-    <div class="control-panel">
-      <button class="btn-retro btn-power" id="btn-power">LIGAR / DESL</button>
-      
-      <div style="width: 100%;">
-        <button class="btn-retro" id="btn-ch-up">CANAL +</button>
-        <button class="btn-retro" id="btn-ch-down">CANAL -</button>
-      </div>
-
-      <div class="signal-meter">
-        SINAL: <span id="signal-percent">0%</span>
-        <div class="meter-bar"><div id="meter-fill"></div></div>
-      </div>
-    </div>
+  <div class="pnl">
+    <button class="pwr" id="bp">LIGAR</button>
+    <div><button id="bu">CH +</button><button id="bd">CH -</button></div>
+    <div style="font-size:10px">SINAL <span id="sp">0%</span><div class="bar-bg"><div id="fill"></div></div></div>
   </div>
-
-  <div class="table-items">
-    <button class="bombril-btn" id="bombril-toggle">
-      <span class="bombril-icon"></span>
-      <span id="bombril-label">Colocar Bombril na Antena</span>
-    </button>
-    <div class="instructions">
-      1. Clique em <b>LIGAR</b>.<br>
-      2. Arraste as hastes da antena para achar o sinal.<br>
-      3. Use o Bombril para melhorar a recepção!
-    </div>
-  </div>
-
+</div>
+<div class="box">
+  <button class="bbtn" id="bb">Colocar Bombril na Antena</button>
+  <p style="font-size:11px;color:#aaa">Ligue a TV, arraste as antenas e use o Bombril!</p>
+</div>
 <script>
-  const channels = [
-    {
-      num: "CH 02",
-      name: "Popeye",
-      url: "https://archive.org",
-      idealLeft: -45,
-      idealRight: 20
-    },
-    {
-      num: "CH 04",
-      name: "Superman",
-      url: "https://archive.org",
-      idealLeft: 15,
-      idealRight: 60
-    },
-    {
-      num: "CH 07",
-      name: "Betty Boop",
-      url: "https://archive.org",
-      idealLeft: -70,
-      idealRight: -15
-    }
-  ];
-
-  let isPowered = false;
-  let currentChannel = 0;
-  let hasBombril = false;
-  let leftAngle = -35;
-  let rightAngle = 35;
-
-  const video = document.getElementById('tv-video');
-  const offScreen = document.getElementById('tv-off-screen');
-  const osdText = document.getElementById('osd-text');
-  const canvas = document.getElementById('static-canvas');
-  const ctx = canvas.getContext('2d');
-  const signalPercent = document.getElementById('signal-percent');
-  const meterFill = document.getElementById('meter-fill');
-
-  let audioCtx, noiseNode, gainNode;
-
-  function initAudio() {
-    try {
-      if (!audioCtx) {
-        const AudioContext = window.AudioContext || window.webkitAudioContext;
-        audioCtx = new AudioContext();
-        const bufferSize = audioCtx.sampleRate * 2;
-        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let i = 0; i < bufferSize; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
-        noiseNode = audioCtx.createBufferSource();
-        noiseNode.buffer = buffer;
-        noiseNode.loop = true;
-
-        gainNode = audioCtx.createGain();
-        gainNode.gain.value = 0;
-
-        noiseNode.connect(gainNode);
-        gainNode.connect(audioCtx.destination);
-        noiseNode.start();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-    } catch (e) {
-      console.log("Áudio aguardando interação:", e);
-    }
+const chs=[
+  {n:"CH 02 - DESENHO",t:0,l:-45,r:20},
+  {n:"CH 04 - JORNAL",t:1,l:15,r:60},
+  {n:"CH 07 - FORA DO AR",t:2,l:-70,r:-15}
+];
+let on=0,ci=0,bmb=0,aL=-35,aR=35,q=0,f=0;
+const c=document.getElementById('c'),x=c.getContext('2d');
+function upd(){
+  if(!on){q=0;document.getElementById('sp').innerText="0%";document.getElementById('fill').style.width="0";return;}
+  let d=Math.abs(aL-chs[ci].l)+Math.abs(aR-chs[ci].r);
+  q=Math.max(0,Math.min(100,Math.round(100-(d/(bmb?170:80))*100)));
+  document.getElementById('sp').innerText=q+"%";
+  document.getElementById('fill').style.width=q+"%";
+}
+function loop(){
+  if(on){
+    f++;let w=220,h=170,t=chs[ci].t;
+    x.fillStyle=t==0?"#4af":t==1?"#025":"#222";x.fillRect(0,0,w,h);
+    if(t==0){x.fillStyle="#282";x.fillRect(0,120,w,50);x.fillStyle="#f40";x.fillRect((f*2)%220,90-Math.abs(Math.sin(f*.1))*30,25,30);}
+    if(t==1){x.fillStyle="#fc0";x.fillRect(0,140,w,20);x.fillStyle="#000";x.fillText("PLANTAO 90 - AJUSTE A ANTENA",w-(f*2)%400,154);}
+    if(t==2){["#fff","#ff0","#0ff","#0f0","#f0f","#f00","#00f"].forEach((col,i)=>{x.fillStyle=col;x.fillRect(i*32,0,32,130);});}
+    let id=x.getImageData(0,0,w,h),p=id.data,ns=1-(q/100);
+    for(let i=0;i<p.length;i+=4)if(Math.random()<ns*.85){let v=Math.random()*255;p[i]=p[i+1]=p[i+2]=v;}
+    x.putImageData(id,0,0);
   }
-
-  function drawStatic() {
-    if (isPowered) {
-      const w = canvas.width = 160;
-      const h = canvas.height = 120;
-      const imgData = ctx.createImageData(w, h);
-      const buffer = new Uint32Array(imgData.data.buffer);
-      for (let i = 0; i < buffer.length; i++) {
-        const gray = Math.random() * 255;
-        buffer[i] = (255 << 24) | (gray << 16) | (gray << 8) | gray;
-      }
-      ctx.putImageData(imgData, 0, 0);
-    }
-    requestAnimationFrame(drawStatic);
-  }
-  drawStatic();
-
-  function togglePower() {
-    initAudio();
-    isPowered = !isPowered;
-    if (isPowered) {
-      offScreen.style.display = 'none';
-updateSignal();
+  requestAnimationFrame(loop);
+}
+loop();
+document.getElementById('bp').onclick=()=>{
+  on=!on;document.getElementById('off').style.display=on?'none':'block';
+  let b=document.getElementById('bp');b.innerText=on?'DESLIGAR':'LIGAR';b.classList.toggle('on',on);upd();
 };
-rod.addEventListener('mousedown', onStart);
-window.addEventListener('mouseup', onEnd);
-window.addEventListener('mousemove', onMove);
-rod.addEventListener('touchstart', onStart, { passive: false });
-window.addEventListener('touchend', onEnd);
-window.addEventListener('touchmove', onMove, { passive: false });
+document.getElementById('bu').onclick=()=>{if(on){ci=(ci+1)%chs.length;document.getElementById('osd').innerText=chs[ci].n;upd();}};
+document.getElementById('bd').onclick=()=>{if(on){ci=(ci+2)%chs.length;document.getElementById('osd').innerText=chs[ci].n;upd();}};
+document.getElementById('bb').onclick=()=>{
+  bmb=!bmb;document.getElementById('bL').style.display=document.getElementById('bR').style.display=bmb?'block':'none';
+  let b=document.getElementById('bb');b.innerText=bmb?'Bombril Ativo (+Sinal!)':'Colocar Bombril na Antena';b.classList.toggle('on',bmb);upd();
+};
+function drag(id,isL){
+  let el=document.getElementById(id),dr=0;
+  el.ontouchstart=el.onmousedown=e=>{dr=1;e.preventDefault();};
+  window.ontouchend=window.onmouseup=()=>dr=0;
+  window.ontouchmove=window.onmousemove=e=>{
+    if(!dr)return;let rc=el.getBoundingClientRect(),pt=e.touches?e.touches:e;
+    let a=Math.max(-85,Math.min(85,Math.atan2(pt.clientX-(rc.left+12),rc.bottom-pt.clientY)*57.3));
+    el.style.transform=`rotate(${a}deg)`;if(isL)aL=a;else aR=a;upd();
+  };
 }
-document.getElementById('btn-power').addEventListener('click', togglePower);
-document.getElementById('btn-ch-up').addEventListener('click', () => changeChannel(1));
-document.getElementById('btn-ch-down').addEventListener('click', () => changeChannel(-1));
-document.getElementById('bombril-toggle').addEventListener('click', toggleBombril);
-setupAntennaDrag('rod-left', true);
-setupAntennaDrag('rod-right', false);
-setInterval(() => {
-if (isPowered && Math.random() > 0.6) {
-channels[currentChannel].idealLeft += (Math.random() * 16 - 8);
-updateSignal();
-}
-}, 8000);
+drag('rL',1);drag('rR',0);
+</script>
+</body>
+</html>
