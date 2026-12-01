@@ -16,7 +16,7 @@ body{margin:0;background:#141210;color:#fff;font-family:monospace;display:flex;f
 .bmb{position:absolute;top:-14px;width:30px;height:22px;background:radial-gradient(#bbb,#444);border-radius:50%;display:none}
 .tv{background:#3b2818;padding:15px;border-radius:24px;border:4px solid #1f140c;display:flex;gap:10px;z-index:2}
 .scr{position:relative;width:220px;height:170px;background:#080808;border-radius:22px;overflow:hidden;border:8px solid #111}
-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .osd{position:absolute;top:10px;left:12px;color:#0f0;font-weight:bold;text-shadow:1px 1px #000;z-index:4;pointer-events:none}
 .off{position:absolute;inset:0;background:#080808;z-index:5}
@@ -24,6 +24,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-in
 button{width:100%;padding:8px 2px;background:#333;color:#fff;border:1px solid #666;border-radius:6px;font-family:inherit;font-weight:bold;font-size:11px;margin-bottom:4px;cursor:pointer}
 .pwr{background:#800}.pwr.on{background:#060}
 .snd{background:#444}.snd.on{background:#058}
+.vol{font-size:9px;color:#ddd;margin:3px 0 7px;display:block}
+#volume{width:100%;height:12px;accent-color:#0f0;cursor:pointer}
 .bar-bg{width:100%;height:8px;background:#000;margin-top:3px}
 #fill{width:0;height:100%;background:#0f0}
 .box{margin-top:15px;text-align:center}
@@ -41,159 +43,460 @@ button{width:100%;padding:8px 2px;background:#333;color:#fff;border:1px solid #6
 
 <div class="tv">
   <div class="scr">
-    <video id="vid" loop playsinline muted></video>
+    <iframe id="yt"
+      title="Programação clássica"
+      allow="autoplay; encrypted-media; picture-in-picture"
+      allowfullscreen></iframe>
     <canvas id="c" width="220" height="170"></canvas>
     <div class="osd" id="osd">CH 02</div>
     <div class="off" id="off"></div>
   </div>
+
   <div class="pnl">
     <button class="pwr" id="bp" onclick="ligar()">LIGAR</button>
+
     <div>
       <button onclick="canal(1)">CH +</button>
       <button onclick="canal(-1)">CH -</button>
       <button class="snd" id="bs" onclick="som()">SOM: OFF</button>
+
+      <label class="vol" for="volume">
+        VOLUME <span id="volpct">50%</span>
+      </label>
+
+      <input id="volume" type="range"
+        min="0" max="100" value="50"
+        oninput="setVolume(this.value)">
     </div>
-    <div style="font-size:10px">SINAL <span id="sp">0%</span><div class="bar-bg"><div id="fill"></div></div></div>
+
+    <div style="font-size:10px">
+      SINAL <span id="sp">0%</span>
+      <div class="bar-bg"><div id="fill"></div></div>
+    </div>
   </div>
 </div>
 
 <div class="box">
-  <button class="bbtn" id="bb" onclick="bombril()">Colocar Bombril na Antena</button>
-  <p style="font-size:11px;color:#aaa">1. Aperte LIGAR | 2. Arraste as antenas</p>
+  <button class="bbtn" id="bb" onclick="bombril()">
+    Colocar Bombril na Antena
+  </button>
+  <p style="font-size:11px;color:#aaa">
+    1. Aperte LIGAR | 2. Arraste as antenas
+  </p>
 </div>
 
 <script>
-// Vídeos MP4 leves e universais + Animações clássicas
-var chs = [
-  {n:"CH 02 - DESENHO MP4", url:"https://googleapis.com", l:-45, r:20},
-  {n:"CH 04 - AVENTURA MP4", url:"https://googleapis.com", l:15, r:60},
-  {n:"CH 07 - DESENHO 90", t:0, l:-25, r:35},
-  {n:"CH 09 - PLANTAO", t:1, l:40, r:-20},
-  {n:"CH 13 - FORA DO AR", t:2, l:-70, r:-15}
-];
-var on = false, ci = 0, bmb = false, mudo = true, aL = -35, aR = 35, q = 0, f = 0;
-var c = document.getElementById('c'), x = c.getContext('2d'), vd = document.getElementById('vid');
 
-function upd() {
-  if (!on) {
-    q = 0;
-    document.getElementById('sp').innerText = "0%";
-    document.getElementById('fill').style.width = "0%";
-    return;
+// Programação clássica do YouTube + animações locais
+
+var chs = [
+  {
+    n:"CH 02 - SÁBADO ANIMADO 90",
+    video:"mMunorcrju0",
+    l:-45, r:20
+  },
+  {
+    n:"CH 04 - CARTOON NETWORK CLÁSSICO",
+    playlist:"PLubQ2wNsM74dKgowB-rqnajPDENbPVXHW",
+    l:15, r:60
+  },
+  {
+    n:"CH 07 - DESENHO 90",
+    t:0, l:-25, r:35
+  },
+  {
+    n:"CH 09 - PLANTAO",
+    t:1, l:40, r:-20
+  },
+  {
+    n:"CH 13 - FORA DO AR",
+    t:2, l:-70, r:-15
   }
-  var d = Math.abs(aL - chs[ci].l) + Math.abs(aR - chs[ci].r);
-  var tol = bmb ? 170 : 80;
-  q = Math.max(0, Math.min(100, Math.round(100 - (d / tol) * 100)));
-  document.getElementById('sp').innerText = q + "%";
-  document.getElementById('fill').style.width = q + "%";
-  vd.style.filter = "grayscale(" + Math.max(0, 100 - q) + "%) contrast(120%)";
-  vd.volume = q / 100;
+];
+
+var on = false;
+var ci = 0;
+var bmb = false;
+var mudo = true;
+var aL = -35;
+var aR = 35;
+var q = 0;
+var f = 0;
+var volume = 50;
+
+var c = document.getElementById('c');
+var x = c.getContext('2d');
+
+var yt = null;
+var ytReady = false;
+
+// API oficial do YouTube
+
+var tag = document.createElement('script');
+tag.src = "https://www.youtube.com/iframe_api";
+document.head.appendChild(tag);
+
+window.onYouTubeIframeAPIReady = function() {
+
+  yt = new YT.Player('yt', {
+    playerVars: {
+      playsinline: 1,
+      rel: 0
+    },
+
+    events: {
+      onReady: function() {
+        ytReady = true;
+        if (on) loadCh();
+      }
+    }
+  });
+
+};
+
+// Controle de volume
+
+function setVolume(v) {
+
+  volume = Number(v);
+
+  document.getElementById('volpct').innerText =
+    volume + "%";
+
+  if (ytReady) {
+
+    yt.setVolume(Math.round(volume * q / 100));
+
+    if (volume === 0 || mudo) {
+      yt.mute();
+    } else {
+      yt.unMute();
+    }
+
+  }
 }
 
-function loadCh() {
-  var ch = chs[ci];
-  document.getElementById('osd').innerText = ch.n;
-  if (ch.url) {
-    vd.style.display = 'block';
-    vd.src = ch.url;
-    vd.muted = mudo;
-    vd.play();
-  } else {
-    vd.pause();
-    vd.style.display = 'none';
-    vd.src = "";
+// Qualidade do sinal
+
+function upd() {
+
+  if (!on) {
+
+    q = 0;
+
+    document.getElementById('sp').innerText = "0%";
+    document.getElementById('fill').style.width = "0%";
+
+    return;
   }
+
+  var d =
+    Math.abs(aL - chs[ci].l) +
+    Math.abs(aR - chs[ci].r);
+
+  var tol = bmb ? 170 : 80;
+
+  q = Math.max(
+    0,
+    Math.min(100, Math.round(100 - (d / tol) * 100))
+  );
+
+  document.getElementById('sp').innerText = q + "%";
+  document.getElementById('fill').style.width = q + "%";
+
+  if (ytReady) {
+    yt.setVolume(Math.round(volume * q / 100));
+  }
+}
+
+// Troca de canal
+
+function loadCh() {
+
+  var ch = chs[ci];
+
+  document.getElementById('osd').innerText = ch.n;
+
+  var frame = document.getElementById('yt');
+
+  if (ch.video || ch.playlist) {
+
+    frame.style.display = 'block';
+
+    if (ytReady) {
+
+      if (ch.video) {
+        yt.loadVideoById(ch.video);
+      } else {
+        yt.loadPlaylist({
+          list: ch.playlist,
+          listType: 'playlist'
+        });
+      }
+
+      if (mudo) {
+        yt.mute();
+      } else {
+        yt.unMute();
+      }
+
+      yt.setVolume(Math.round(volume * q / 100));
+
+    }
+
+  } else {
+
+    frame.style.display = 'none';
+
+    if (ytReady) {
+      yt.stopVideo();
+    }
+
+  }
+
   upd();
 }
 
+// Ligar e desligar
+
 function ligar() {
+
   on = !on;
-  document.getElementById('off').style.display = on ? 'none' : 'block';
+
+  document.getElementById('off').style.display =
+    on ? 'none' : 'block';
+
   var b = document.getElementById('bp');
+
   b.innerText = on ? 'DESLIGAR' : 'LIGAR';
   b.className = on ? 'pwr on' : 'pwr';
-  if (on) loadCh(); else { vd.pause(); vd.src = ""; upd(); }
+
+  if (on) {
+    loadCh();
+  } else {
+    if (ytReady) yt.pauseVideo();
+    upd();
+  }
 }
 
+// Som
+
 function som() {
+
   if (!on) return;
+
   mudo = !mudo;
-  vd.muted = mudo;
+
+  if (ytReady) {
+
+    if (mudo) {
+      yt.mute();
+    } else if (volume > 0) {
+      yt.unMute();
+    }
+
+  }
+
   var b = document.getElementById('bs');
+
   b.innerText = mudo ? 'SOM: OFF' : 'SOM: ON';
   b.className = mudo ? 'snd' : 'snd on';
 }
 
+// Mudança de canal
+
 function canal(dir) {
+
   if (!on) return;
+
   ci = (ci + dir + chs.length) % chs.length;
+
   loadCh();
 }
 
+// Bombril na antena
+
 function bombril() {
+
   bmb = !bmb;
-  document.getElementById('bL').style.display = bmb ? 'block' : 'none';
-  document.getElementById('bR').style.display = bmb ? 'block' : 'none';
+
+  document.getElementById('bL').style.display =
+    bmb ? 'block' : 'none';
+
+  document.getElementById('bR').style.display =
+    bmb ? 'block' : 'none';
+
   var b = document.getElementById('bb');
-  b.innerText = bmb ? 'Bombril Ativo (+Sinal!)' : 'Colocar Bombril na Antena';
+
+  b.innerText = bmb
+    ? 'Bombril Ativo (+Sinal!)'
+    : 'Colocar Bombril na Antena';
+
   b.className = bmb ? 'bbtn on' : 'bbtn';
+
   upd();
 }
 
+// Imagem e chuvisco
+
 function loop() {
+
   if (on) {
+
     f++;
-    var w = 220, h = 170, ch = chs[ci];
+
+    var w = 220;
+    var h = 170;
+    var ch = chs[ci];
+
     x.clearRect(0, 0, w, h);
-    
+
     if (ch.t === 0) {
-      x.fillStyle = "#4af"; x.fillRect(0, 0, w, h);
-      x.fillStyle = "#282"; x.fillRect(0, 120, w, 50);
-      x.fillStyle = "#f40"; x.fillRect((f * 2) % 220, 90 - Math.abs(Math.sin(f * 0.1)) * 30, 25, 30);
+
+      x.fillStyle = "#4af";
+      x.fillRect(0, 0, w, h);
+
+      x.fillStyle = "#282";
+      x.fillRect(0, 120, w, 50);
+
+      x.fillStyle = "#f40";
+
+      x.fillRect(
+        (f * 2) % 220,
+        90 - Math.abs(Math.sin(f * 0.1)) * 30,
+        25,
+        30
+      );
+
     } else if (ch.t === 1) {
-      x.fillStyle = "#025"; x.fillRect(0, 0, w, h);
-      x.fillStyle = "#fc0"; x.fillRect(0, 140, w, 20);
-      x.fillStyle = "#000"; x.fillText("PLANTAO 90 - AJUSTE A ANTENA", w - (f * 2) % 400, 154);
+
+      x.fillStyle = "#025";
+      x.fillRect(0, 0, w, h);
+
+      x.fillStyle = "#fc0";
+      x.fillRect(0, 140, w, 20);
+
+      x.fillStyle = "#000";
+
+      x.fillText(
+        "PLANTAO 90 - AJUSTE A ANTENA",
+        w - (f * 2) % 400,
+        154
+      );
+
     } else if (ch.t === 2) {
-      x.fillStyle = "#222"; x.fillRect(0, 0, w, h);
-      var cols = ["#fff", "#ff0", "#0ff", "#0f0", "#f0f", "#f00", "#00f"];
-      for (var i = 0; i < 7; i++) { x.fillStyle = cols[i]; x.fillRect(i * 32, 0, 32, 130); }
+
+      x.fillStyle = "#222";
+      x.fillRect(0, 0, w, h);
+
+      var cols = [
+        "#fff", "#ff0", "#0ff", "#0f0",
+        "#f0f", "#f00", "#00f"
+      ];
+
+      for (var i = 0; i < 7; i++) {
+
+        x.fillStyle = cols[i];
+        x.fillRect(i * 32, 0, 32, 130);
+
+      }
+
     }
 
-    var id = x.getImageData(0, 0, w, h), p = id.data, ns = 1 - (q / 100);
+    var id = x.getImageData(0, 0, w, h);
+    var p = id.data;
+    var ns = 1 - (q / 100);
+
     for (var i = 0; i < p.length; i += 4) {
+
       if (Math.random() < ns * 0.85) {
+
         var v = Math.random() * 255;
+
         p[i] = p[i+1] = p[i+2] = v;
         p[i+3] = 235;
+
       }
+
     }
+
     x.putImageData(id, 0, 0);
+
   }
+
   requestAnimationFrame(loop);
 }
+
 loop();
 
+// Movimento das antenas
+
 function drag(id, isL) {
-  var el = document.getElementById(id), dr = false;
-  el.addEventListener('touchstart', function(e) { dr = true; e.preventDefault(); }, {passive: false});
-  el.addEventListener('mousedown', function() { dr = true; });
-  window.addEventListener('touchend', function() { dr = false; });
-  window.addEventListener('mouseup', function() { dr = false; });
+
+  var el = document.getElementById(id);
+  var dr = false;
+
+  el.addEventListener('touchstart', function(e) {
+    dr = true;
+    e.preventDefault();
+  }, {passive: false});
+
+  el.addEventListener('mousedown', function() {
+    dr = true;
+  });
+
+  window.addEventListener('touchend', function() {
+    dr = false;
+  });
+
+  window.addEventListener('mouseup', function() {
+    dr = false;
+  });
+
   function move(cx, cy) {
+
     if (!dr) return;
+
     var rc = el.getBoundingClientRect();
-    var a = Math.atan2(cx - (rc.left + 15), rc.bottom - cy) * 57.3;
+
+    var a = Math.atan2(
+      cx - (rc.left + 15),
+      rc.bottom - cy
+    ) * 57.3;
+
     a = Math.max(-85, Math.min(85, a));
+
     el.style.transform = "rotate(" + a + "deg)";
-    if (isL) aL = a; else aR = a;
+
+    if (isL) {
+      aL = a;
+    } else {
+      aR = a;
+    }
+
     upd();
   }
-  window.addEventListener('touchmove', function(e) { if (dr) move(e.touches[0].clientX, e.touches[0].clientY); });
-  window.addEventListener('mousemove', function(e) { if (dr) move(e.clientX, e.clientY); });
+
+  window.addEventListener('touchmove', function(e) {
+    if (dr) {
+      move(
+        e.touches[0].clientX,
+        e.touches[0].clientY
+      );
+    }
+  });
+
+  window.addEventListener('mousemove', function(e) {
+    if (dr) {
+      move(e.clientX, e.clientY);
+    }
+  });
+
 }
+
 drag('rL', true);
 drag('rR', false);
+
 </script>
 </body>
 </html>
