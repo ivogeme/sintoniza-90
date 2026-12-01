@@ -2,10 +2,10 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>TV Tubo Nostalgia - Anos 90</title>
 <style>
-  * { box-sizing: border-box; user-select: none; }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
     background: #141210;
@@ -17,9 +17,9 @@
     justify-content: center;
     min-height: 100vh;
     overflow: hidden;
+    touch-action: none;
   }
 
-  /* Área das Antenas */
   .antenna-zone {
     position: relative;
     width: 320px;
@@ -41,33 +41,35 @@
   .rod {
     position: absolute;
     bottom: 15px;
-    width: 6px;
-    height: 130px;
-    background: linear-gradient(90deg, #888, #fff, #666);
+    width: 14px;
+    height: 135px;
     transform-origin: bottom center;
     cursor: grab;
+    display: flex;
+    justify-content: center;
+  }
+  .rod-metal {
+    width: 6px;
+    height: 100%;
+    background: linear-gradient(90deg, #888, #fff, #666);
     border-radius: 3px;
   }
-  .rod:active { cursor: grabbing; }
-  #rod-left { left: 145px; transform: rotate(-35deg); }
-  #rod-right { left: 169px; transform: rotate(35deg); }
+  #rod-left { left: 141px; transform: rotate(-35deg); }
+  #rod-right { left: 165px; transform: rotate(35deg); }
 
   .rod-tip {
     position: absolute;
     top: -6px;
-    left: -4px;
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     background: #ccc;
     border-radius: 50%;
     box-shadow: 0 0 5px #000;
   }
 
-  /* Chumaço de Bombril */
   .bombril-attached {
     position: absolute;
     top: -18px;
-    left: -14px;
     width: 34px;
     height: 26px;
     background: radial-gradient(circle, #aaa 20%, #555 70%, #222 100%);
@@ -77,35 +79,33 @@
     pointer-events: none;
   }
 
-  /* Carcaça da TV de Tubo */
   .tv-cabinet {
     position: relative;
     z-index: 2;
     background: linear-gradient(145deg, #4a3525, #2b1d12);
-    padding: 25px 25px 20px 25px;
+    padding: 20px;
     border-radius: 28px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.9), inset 0 2px 5px rgba(255,255,255,0.2);
     border: 4px solid #1f140c;
     display: flex;
-    gap: 20px;
+    gap: 15px;
     max-width: 95vw;
   }
 
-  /* Tela CRT */
   .crt-bezel {
     background: #111;
-    padding: 15px;
-    border-radius: 35px;
+    padding: 12px;
+    border-radius: 30px;
     box-shadow: inset 0 0 25px #000;
   }
   .crt-screen {
     position: relative;
     width: 480px;
     height: 360px;
-    max-width: 65vw;
-    max-height: 48vw;
+    max-width: 58vw;
+    max-height: 45vw;
     background: #050505;
-    border-radius: 40px / 30px;
+    border-radius: 35px / 25px;
     overflow: hidden;
     box-shadow: inset 0 0 40px rgba(0,0,0,0.9);
   }
@@ -114,10 +114,8 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: filter 0.1s;
   }
 
-  /* Camada de Chuvisco (Canvas) */
   #static-canvas {
     position: absolute;
     top: 0; left: 0;
@@ -127,7 +125,6 @@
     mix-blend-mode: screen;
   }
 
-  /* Linhas de Tubo (Scanlines) e Reflexo */
   .crt-overlay {
     position: absolute;
     top: 0; left: 0;
@@ -138,19 +135,17 @@
     pointer-events: none;
   }
 
-  /* Texto na Tela (OSD) */
   .osd {
     position: absolute;
-    top: 20px;
-    left: 25px;
+    top: 15px;
+    left: 18px;
     color: #00ff00;
-    font-size: 20px;
+    font-size: 16px;
     font-weight: bold;
     text-shadow: 2px 2px #000;
     pointer-events: none;
   }
 
-  /* Tela Desligada */
   .tv-off {
     position: absolute;
     top: 0; left: 0;
@@ -159,12 +154,11 @@
     z-index: 10;
   }
 
-  /* Painel Lateral de Botões */
   .control-panel {
-    width: 110px;
+    width: 95px;
     background: #1c1c1c;
     border-radius: 15px;
-    padding: 15px 10px;
+    padding: 12px 8px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -174,7 +168,7 @@
 
   .btn-retro {
     width: 100%;
-    padding: 10px 5px;
+    padding: 10px 4px;
     background: #333;
     color: #fff;
     border: 2px solid #555;
@@ -184,7 +178,7 @@
     cursor: pointer;
     box-shadow: 0 4px #111;
     margin-bottom: 8px;
-    font-size: 12px;
+    font-size: 11px;
   }
   .btn-retro:active {
     transform: translateY(3px);
@@ -195,7 +189,7 @@
   .signal-meter {
     width: 100%;
     text-align: center;
-    font-size: 11px;
+    font-size: 10px;
     color: #aaa;
   }
   .meter-bar {
@@ -214,15 +208,16 @@
     transition: width 0.2s, background 0.2s;
   }
 
-  /* Mesa com Bombril */
   .table-items {
-    margin-top: 20px;
+    margin-top: 15px;
     display: flex;
-    gap: 15px;
+    flex-direction: column;
+    gap: 10px;
     align-items: center;
     background: rgba(255,255,255,0.05);
-    padding: 10px 20px;
+    padding: 12px 18px;
     border-radius: 12px;
+    max-width: 90vw;
   }
   .bombril-btn {
     display: flex;
@@ -231,49 +226,51 @@
     background: #2b2b2b;
     border: 2px dashed #888;
     color: #fff;
-    padding: 8px 15px;
+    padding: 10px 15px;
     border-radius: 10px;
     cursor: pointer;
     font-family: inherit;
+    font-size: 13px;
   }
   .bombril-btn.active {
     border-color: #00ff00;
     background: #1b331b;
   }
   .bombril-icon {
-    width: 28px;
-    height: 20px;
+    width: 24px;
+    height: 18px;
     background: radial-gradient(circle, #bbb, #555);
     border-radius: 40%;
     display: inline-block;
   }
   .instructions {
-    font-size: 12px;
+    font-size: 11px;
     color: #bbb;
-    max-width: 300px;
+    text-align: center;
+    line-height: 1.4;
   }
 </style>
 </head>
 <body>
 
-  <!-- Antenas -->
   <div class="antenna-zone" id="antenna-zone">
-    <div class="rod" id="rod-left" data-angle="-35">
+    <div class="rod" id="rod-left">
+      <div class="rod-metal"></div>
       <div class="rod-tip"></div>
       <div class="bombril-attached" id="bombril-left"></div>
     </div>
-    <div class="rod" id="rod-right" data-angle="35">
+    <div class="rod" id="rod-right">
+      <div class="rod-metal"></div>
       <div class="rod-tip"></div>
       <div class="bombril-attached" id="bombril-right"></div>
     </div>
     <div class="antenna-base"></div>
   </div>
 
-  <!-- Gabinete da TV -->
   <div class="tv-cabinet">
     <div class="crt-bezel">
       <div class="crt-screen">
-        <video id="tv-video" loop playsinline></video>
+        <video id="tv-video" loop playsinline crossorigin="anonymous"></video>
         <canvas id="static-canvas"></canvas>
         <div class="crt-overlay"></div>
         <div class="osd" id="osd-text">CH 02</div>
@@ -282,11 +279,11 @@
     </div>
 
     <div class="control-panel">
-      <button class="btn-retro btn-power" onclick="togglePower()">LIGAR / DESL</button>
+      <button class="btn-retro btn-power" id="btn-power">LIGAR / DESL</button>
       
       <div style="width: 100%;">
-        <button class="btn-retro" onclick="changeChannel(1)">CANAL +</button>
-        <button class="btn-retro" onclick="changeChannel(-1)">CANAL -</button>
+        <button class="btn-retro" id="btn-ch-up">CANAL +</button>
+        <button class="btn-retro" id="btn-ch-down">CANAL -</button>
       </div>
 
       <div class="signal-meter">
@@ -296,9 +293,8 @@
     </div>
   </div>
 
-  <!-- Itens sobre a mesa -->
   <div class="table-items">
-    <button class="bombril-btn" id="bombril-toggle" onclick="toggleBombril()">
+    <button class="bombril-btn" id="bombril-toggle">
       <span class="bombril-icon"></span>
       <span id="bombril-label">Colocar Bombril na Antena</span>
     </button>
@@ -310,25 +306,24 @@
   </div>
 
 <script>
-  // Vídeos livres de direitos autorais (Domínio Público - Internet Archive)
   const channels = [
     {
       num: "CH 02",
-      name: "Desenhos Clássicos",
+      name: "Popeye",
       url: "https://archive.org",
       idealLeft: -45,
       idealRight: 20
     },
     {
       num: "CH 04",
-      name: "Sessão Aventura",
+      name: "Superman",
       url: "https://archive.org",
       idealLeft: 15,
       idealRight: 60
     },
     {
       num: "CH 07",
-      name: "Cinema Nostalgia",
+      name: "Betty Boop",
       url: "https://archive.org",
       idealLeft: -70,
       idealRight: -15
@@ -349,31 +344,38 @@
   const signalPercent = document.getElementById('signal-percent');
   const meterFill = document.getElementById('meter-fill');
 
-  // Áudio de chiado (Web Audio API)
   let audioCtx, noiseNode, gainNode;
 
   function initAudio() {
-    if (audioCtx) return;
-    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    const bufferSize = audioCtx.sampleRate * 2;
-    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = Math.random() * 2 - 1;
+    try {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioContext();
+        const bufferSize = audioCtx.sampleRate * 2;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        noiseNode = audioCtx.createBufferSource();
+        noiseNode.buffer = buffer;
+        noiseNode.loop = true;
+
+        gainNode = audioCtx.createGain();
+        gainNode.gain.value = 0;
+
+        noiseNode.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        noiseNode.start();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    } catch (e) {
+      console.log("Áudio aguardando interação:", e);
     }
-    noiseNode = audioCtx.createBufferSource();
-    noiseNode.buffer = buffer;
-    noiseNode.loop = true;
-
-    gainNode = audioCtx.createGain();
-    gainNode.gain.value = 0;
-
-    noiseNode.connect(gainNode);
-    gainNode.connect(audioCtx.destination);
-    noiseNode.start();
   }
 
-  // Gerador de Chuvisco Visual
   function drawStatic() {
     if (isPowered) {
       const w = canvas.width = 160;
@@ -390,15 +392,26 @@
   }
   drawStatic();
 
-  // Ligar / Desligar TV
   function togglePower() {
     initAudio();
+    isPowered = !isPowered;
+    if (isPowered) {
+      offScreen.style.display = 'none';
+updateSignal();
+};
+rod.addEventListener('mousedown', onStart);
+window.addEventListener('mouseup', onEnd);
+window.addEventListener('mousemove', onMove);
+rod.addEventListener('touchstart', onStart, { passive: false });
 window.addEventListener('touchend', onEnd);
-window.addEventListener('touchmove', onMove);
+window.addEventListener('touchmove', onMove, { passive: false });
 }
+document.getElementById('btn-power').addEventListener('click', togglePower);
+document.getElementById('btn-ch-up').addEventListener('click', () => changeChannel(1));
+document.getElementById('btn-ch-down').addEventListener('click', () => changeChannel(-1));
+document.getElementById('bombril-toggle').addEventListener('click', toggleBombril);
 setupAntennaDrag('rod-left', true);
 setupAntennaDrag('rod-right', false);
-// Interferência aleatória (alguém passando na sala!)
 setInterval(() => {
 if (isPowered && Math.random() > 0.6) {
 channels[currentChannel].idealLeft += (Math.random() * 16 - 8);
