@@ -16,7 +16,7 @@ body{margin:0;background:#141210;color:#fff;font-family:monospace;display:flex;f
 .bmb{position:absolute;top:-14px;width:30px;height:22px;background:radial-gradient(#bbb,#444);border-radius:50%;display:none}
 .tv{background:#3b2818;padding:15px;border-radius:24px;border:4px solid #1f140c;display:flex;gap:10px;z-index:2}
 .scr{position:relative;width:220px;height:170px;background:#080808;border-radius:22px;overflow:hidden;border:8px solid #111}
-iframe{position:absolute;inset:-15%;width:130%;height:130%;border:0;display:none}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .osd{position:absolute;top:10px;left:12px;color:#0f0;font-weight:bold;text-shadow:1px 1px #000;z-index:4;pointer-events:none}
 .off{position:absolute;inset:0;background:#080808;z-index:5}
@@ -41,7 +41,7 @@ button{width:100%;padding:8px 2px;background:#333;color:#fff;border:1px solid #6
 
 <div class="tv">
   <div class="scr">
-    <iframe id="yt" allow="autoplay; fullscreen"></iframe>
+    <video id="vid" loop playsinline muted></video>
     <canvas id="c" width="220" height="170"></canvas>
     <div class="osd" id="osd">CH 02</div>
     <div class="off" id="off"></div>
@@ -63,16 +63,16 @@ button{width:100%;padding:8px 2px;background:#333;color:#fff;border:1px solid #6
 </div>
 
 <script>
-// Mistura vídeos reais (vid) e animações clássicas (t: 0, 1, 2)
+// Vídeos reais em domínio público (Wikimedia Commons) + Animações clássicas
 var chs = [
-  {n:"CH 02 - VIDEO 1", vid:"aqz-KE-bpKQ", l:-45, r:20},
-  {n:"CH 04 - VIDEO 2", vid:"M7lc1UVf-VE", l:15, r:60},
+  {n:"CH 02 - COMERCIAL 80", url:"https://wikimedia.org", l:-45, r:20},
+  {n:"CH 04 - CLÁSSICO", url:"https://wikimedia.org", l:15, r:60},
   {n:"CH 07 - DESENHO 90", t:0, l:-25, r:35},
   {n:"CH 09 - PLANTAO", t:1, l:40, r:-20},
   {n:"CH 13 - FORA DO AR", t:2, l:-70, r:-15}
 ];
 var on = false, ci = 0, bmb = false, mudo = true, aL = -35, aR = 35, q = 0, f = 0;
-var c = document.getElementById('c'), x = c.getContext('2d'), yt = document.getElementById('yt');
+var c = document.getElementById('c'), x = c.getContext('2d'), vd = document.getElementById('vid');
 
 function upd() {
   if (!on) {
@@ -86,19 +86,22 @@ function upd() {
   q = Math.max(0, Math.min(100, Math.round(100 - (d / tol) * 100)));
   document.getElementById('sp').innerText = q + "%";
   document.getElementById('fill').style.width = q + "%";
-  yt.style.filter = "grayscale(" + Math.max(0, 100 - q) + "%) contrast(120%)";
+  vd.style.filter = "grayscale(" + Math.max(0, 100 - q) + "%) contrast(120%)";
+  vd.volume = q / 100;
 }
 
 function loadCh() {
   var ch = chs[ci];
   document.getElementById('osd').innerText = ch.n;
-  if (ch.vid) {
-    yt.style.display = 'block';
-    var m = mudo ? "1" : "0";
-    yt.src = "https://youtube-nocookie.com" + ch.vid + "?autoplay=1&mute=" + m + "&controls=0&playsinline=1&loop=1&playlist=" + ch.vid;
+  if (ch.url) {
+    vd.style.display = 'block';
+    vd.src = ch.url;
+    vd.muted = mudo;
+    vd.play();
   } else {
-    yt.style.display = 'none';
-    yt.src = "";
+    vd.pause();
+    vd.style.display = 'none';
+    vd.src = "";
   }
   upd();
 }
@@ -109,16 +112,16 @@ function ligar() {
   var b = document.getElementById('bp');
   b.innerText = on ? 'DESLIGAR' : 'LIGAR';
   b.className = on ? 'pwr on' : 'pwr';
-  if (on) loadCh(); else { yt.src = ""; upd(); }
+  if (on) loadCh(); else { vd.pause(); vd.src = ""; upd(); }
 }
 
 function som() {
   if (!on) return;
   mudo = !mudo;
+  vd.muted = mudo;
   var b = document.getElementById('bs');
   b.innerText = mudo ? 'SOM: OFF' : 'SOM: ON';
   b.className = mudo ? 'snd' : 'snd on';
-  loadCh();
 }
 
 function canal(dir) {
@@ -143,7 +146,6 @@ function loop() {
     var w = 220, h = 170, ch = chs[ci];
     x.clearRect(0, 0, w, h);
     
-    // Desenha as animações retrô nos canais sem vídeo
     if (ch.t === 0) {
       x.fillStyle = "#4af"; x.fillRect(0, 0, w, h);
       x.fillStyle = "#282"; x.fillRect(0, 120, w, 50);
@@ -158,7 +160,6 @@ function loop() {
       for (var i = 0; i < 7; i++) { x.fillStyle = cols[i]; x.fillRect(i * 32, 0, 32, 130); }
     }
 
-    // Chuvisco por cima de tudo (vídeos e animações)
     var id = x.getImageData(0, 0, w, h), p = id.data, ns = 1 - (q / 100);
     for (var i = 0; i < p.length; i += 4) {
       if (Math.random() < ns * 0.85) {
