@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TV Tubo Nostalgia - Anos 90</title>
+<style>
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    margin: 0;
+    background: #141210;
+    color: #eee;
+    font-family: 'Courier New', Courier, monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    overflow: hidden;
+  }
+
+  /* Área das Antenas */
+  .antenna-zone {
+    position: relative;
+    width: 320px;
+    height: 140px;
+    margin-bottom: -15px;
+    z-index: 1;
+  }
+  .antenna-base {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 70px;
+    height: 25px;
+    background: #222;
+    border-radius: 15px 15px 0 0;
+    border: 2px solid #444;
+  }
+  .rod {
+    position: absolute;
+    bottom: 15px;
+    width: 6px;
+    height: 130px;
+    background: linear-gradient(90deg, #888, #fff, #666);
+    transform-origin: bottom center;
+    cursor: grab;
+    border-radius: 3px;
+  }
+  .rod:active { cursor: grabbing; }
+  #rod-left { left: 145px; transform: rotate(-35deg); }
+  #rod-right { left: 169px; transform: rotate(35deg); }
+
+  .rod-tip {
+    position: absolute;
+    top: -6px;
+    left: -4px;
+    width: 14px;
+    height: 14px;
+    background: #ccc;
+    border-radius: 50%;
+    box-shadow: 0 0 5px #000;
+  }
+
+  /* Chumaço de Bombril */
+  .bombril-attached {
+    position: absolute;
+    top: -18px;
+    left: -14px;
+    width: 34px;
+    height: 26px;
+    background: radial-gradient(circle, #aaa 20%, #555 70%, #222 100%);
+    border-radius: 45% 55% 60% 40%;
+    box-shadow: 0 0 8px rgba(255,255,255,0.4);
+    display: none;
+    pointer-events: none;
+  }
+
+  /* Carcaça da TV de Tubo */
+  .tv-cabinet {
+    position: relative;
+    z-index: 2;
+    background: linear-gradient(145deg, #4a3525, #2b1d12);
+    padding: 25px 25px 20px 25px;
+    border-radius: 28px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.9), inset 0 2px 5px rgba(255,255,255,0.2);
+    border: 4px solid #1f140c;
+    display: flex;
+    gap: 20px;
+    max-width: 95vw;
+  }
+
+  /* Tela CRT */
+  .crt-bezel {
+    background: #111;
+    padding: 15px;
+    border-radius: 35px;
+    box-shadow: inset 0 0 25px #000;
+  }
+  .crt-screen {
+    position: relative;
+    width: 480px;
+    height: 360px;
+    max-width: 65vw;
+    max-height: 48vw;
+    background: #050505;
+    border-radius: 40px / 30px;
+    overflow: hidden;
+    box-shadow: inset 0 0 40px rgba(0,0,0,0.9);
+  }
+
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: filter 0.1s;
+  }
+
+  /* Camada de Chuvisco (Canvas) */
+  #static-canvas {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    opacity: 0.8;
+    mix-blend-mode: screen;
+  }
+
+  /* Linhas de Tubo (Scanlines) e Reflexo */
+  .crt-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.35) 50%),
+                radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.6) 100%);
+    background-size: 100% 4px, 100% 100%;
+    pointer-events: none;
+  }
+
+  /* Texto na Tela (OSD) */
+  .osd {
+    position: absolute;
+    top: 20px;
+    left: 25px;
+    color: #00ff00;
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 2px 2px #000;
+    pointer-events: none;
+  }
+
+  /* Tela Desligada */
+  .tv-off {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: #080808;
+    z-index: 10;
+  }
+
+  /* Painel Lateral de Botões */
+  .control-panel {
+    width: 110px;
+    background: #1c1c1c;
+    border-radius: 15px;
+    padding: 15px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    border: 2px solid #333;
+  }
+
+  .btn-retro {
+    width: 100%;
+    padding: 10px 5px;
+    background: #333;
+    color: #fff;
+    border: 2px solid #555;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px #111;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .btn-retro:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px #111;
+  }
+  .btn-power { background: #8b0000; border-color: #ff4444; }
+  
+  .signal-meter {
+    width: 100%;
+    text-align: center;
+    font-size: 11px;
+    color: #aaa;
+  }
+  .meter-bar {
+    width: 100%;
+    height: 10px;
+    background: #000;
+    border: 1px solid #444;
+    margin-top: 4px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  #meter-fill {
+    width: 10%;
+    height: 100%;
+    background: #00ff00;
+    transition: width 0.2s, background 0.2s;
+  }
+
+  /* Mesa com Bombril */
+  .table-items {
+    margin-top: 20px;
+    display: flex;
+    gap: 15px;
+    align-items: center;
+    background: rgba(255,255,255,0.05);
+    padding: 10px 20px;
+    border-radius: 12px;
+  }
+  .bombril-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #2b2b2b;
+    border: 2px dashed #888;
+    color: #fff;
+    padding: 8px 15px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .bombril-btn.active {
+    border-color: #00ff00;
+    background: #1b331b;
+  }
+  .bombril-icon {
+    width: 28px;
+    height: 20px;
+    background: radial-gradient(circle, #bbb, #555);
+    border-radius: 40%;
+    display: inline-block;
+  }
+  .instructions {
+    font-size: 12px;
+    color: #bbb;
+    max-width: 300px;
+  }
+</style>
+</head>
+<body>
+
+  <!-- Antenas -->
+  <div class="antenna-zone" id="antenna-zone">
+    <div class="rod" id="rod-left" data-angle="-35">
+      <div class="rod-tip"></div>
+      <div class="bombril-attached" id="bombril-left"></div>
+    </div>
+    <div class="rod" id="rod-right" data-angle="35">
+      <div class="rod-tip"></div>
+      <div class="bombril-attached" id="bombril-right"></div>
+    </div>
+    <div class="antenna-base"></div>
+  </div>
+
+  <!-- Gabinete da TV -->
+  <div class="tv-cabinet">
+    <div class="crt-bezel">
+      <div class="crt-screen">
+        <video id="tv-video" loop playsinline></video>
+        <canvas id="static-canvas"></canvas>
+        <div class="crt-overlay"></div>
+        <div class="osd" id="osd-text">CH 02</div>
+        <div class="tv-off" id="tv-off-screen"></div>
+      </div>
+    </div>
+
+    <div class="control-panel">
+      <button class="btn-retro btn-power" onclick="togglePower()">LIGAR / DESL</button>
+      
+      <div style="width: 100%;">
+        <button class="btn-retro" onclick="changeChannel(1)">CANAL +</button>
+        <button class="btn-retro" onclick="changeChannel(-1)">CANAL -</button>
+      </div>
+
+      <div class="signal-meter">
+        SINAL: <span id="signal-percent">0%</span>
+        <div class="meter-bar"><div id="meter-fill"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Itens sobre a mesa -->
+  <div class="table-items">
+    <button class="bombril-btn" id="bombril-toggle" onclick="toggleBombril()">
+      <span class="bombril-icon"></span>
+      <span id="bombril-label">Colocar Bombril na Antena</span>
+    </button>
+    <div class="instructions">
+      1. Clique em <b>LIGAR</b>.<br>
+      2. Arraste as hastes da antena para achar o sinal.<br>
+      3. Use o Bombril para melhorar a recepção!
+    </div>
+  </div>
+
+<script>
+  // Vídeos livres de direitos autorais (Domínio Público - Internet Archive)
+  const channels = [
+    {
+      num: "CH 02",
+      name: "Desenhos Clássicos",
+      url: "https://archive.org",
+      idealLeft: -45,
+      idealRight: 20
+    },
+    {
+      num: "CH 04",
+      name: "Sessão Aventura",
+      url: "https://archive.org",
+      idealLeft: 15,
+      idealRight: 60
+    },
+    {
+      num: "CH 07",
+      name: "Cinema Nostalgia",
+      url: "https://archive.org",
+      idealLeft: -70,
+      idealRight: -15
+    }
+  ];
+
+  let isPowered = false;
+  let currentChannel = 0;
+  let hasBombril = false;
+  let leftAngle = -35;
+  let rightAngle = 35;
+
+  const video = document.getElementById('tv-video');
+  const offScreen = document.getElementById('tv-off-screen');
+  const osdText = document.getElementById('osd-text');
+  const canvas = document.getElementById('static-canvas');
+  const ctx = canvas.getContext('2d');
+  const signalPercent = document.getElementById('signal-percent');
+  const meterFill = document.getElementById('meter-fill');
+
+  // Áudio de chiado (Web Audio API)
+  let audioCtx, noiseNode, gainNode;
+
+  function initAudio() {
+    if (audioCtx) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const bufferSize = audioCtx.sampleRate * 2;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+    noiseNode = audioCtx.createBufferSource();
+    noiseNode.buffer = buffer;
+    noiseNode.loop = true;
+
+    gainNode = audioCtx.createGain();
+    gainNode.gain.value = 0;
+
+    noiseNode.connect(gainNode);
+    gainNode.connect(audioCtx.destination);
+    noiseNode.start();
+  }
+
+  // Gerador de Chuvisco Visual
+  function drawStatic() {
+    if (isPowered) {
+      const w = canvas.width = 160;
+      const h = canvas.height = 120;
+      const imgData = ctx.createImageData(w, h);
+      const buffer = new Uint32Array(imgData.data.buffer);
+      for (let i = 0; i < buffer.length; i++) {
+        const gray = Math.random() * 255;
+        buffer[i] = (255 << 24) | (gray << 16) | (gray << 8) | gray;
+      }
+      ctx.putImageData(imgData, 0, 0);
+    }
+    requestAnimationFrame(drawStatic);
+  }
+  drawStatic();
+
+  // Ligar / Desligar TV
+  function togglePower() {
+    initAudio();
+window.addEventListener('touchend', onEnd);
+window.addEventListener('touchmove', onMove);
+}
+setupAntennaDrag('rod-left', true);
+setupAntennaDrag('rod-right', false);
+// Interferência aleatória (alguém passando na sala!)
+setInterval(() => {
+if (isPowered && Math.random() > 0.6) {
+channels[currentChannel].idealLeft += (Math.random() * 16 - 8);
+updateSignal();
+}
+}, 8000);
