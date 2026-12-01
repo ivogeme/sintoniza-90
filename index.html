@@ -4,179 +4,539 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sintonizar 90</title>
+
 <style>
-*{box-sizing:border-box;user-select:none}
-body{margin:0;background:#141210;color:#fff;font-family:monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
-.ant{position:relative;width:260px;height:110px;margin-bottom:-12px}
-.base{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60px;height:20px;background:#222;border-radius:12px 12px 0 0}
-.rod{position:absolute;bottom:10px;width:30px;height:110px;transform-origin:bottom center;display:flex;justify-content:center;touch-action:none}
-.bar{width:6px;height:100%;background:#ccc;border-radius:3px}
-#rL{left:105px;transform:rotate(-35deg)}
-#rR{left:125px;transform:rotate(35deg)}
-.bmb{position:absolute;top:-14px;width:30px;height:22px;background:radial-gradient(#bbb,#444);border-radius:50%;display:none}
-.tv{background:#3b2818;padding:15px;border-radius:24px;border:4px solid #1f140c;display:flex;gap:10px;z-index:2}
-.scr{position:relative;width:220px;height:170px;background:#080808;border-radius:22px;overflow:hidden;border:8px solid #111}
-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none}
-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-.osd{position:absolute;top:10px;left:12px;color:#0f0;font-weight:bold;text-shadow:1px 1px #000;z-index:4;pointer-events:none}
-.off{position:absolute;inset:0;background:#080808;z-index:5}
-.pnl{width:75px;background:#1c1c1c;border-radius:12px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
-button{width:100%;padding:8px 2px;background:#333;color:#fff;border:1px solid #666;border-radius:6px;font-family:inherit;font-weight:bold;font-size:11px;margin-bottom:4px;cursor:pointer}
-.pwr{background:#800}.pwr.on{background:#060}
-.snd{background:#444}.snd.on{background:#058}
-.vol{font-size:9px;color:#ddd;margin:3px 0 7px;display:block}
-#volume{width:100%;height:12px;accent-color:#0f0;cursor:pointer}
-.bar-bg{width:100%;height:8px;background:#000;margin-top:3px}
-#fill{width:0;height:100%;background:#0f0}
-.box{margin-top:15px;text-align:center}
-.bbtn{width:auto;padding:12px 16px;border:2px dashed #888;background:#222}
-.bbtn.on{border-color:#0f0;background:#131}
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+body {
+  margin: 0;
+  background: #141210;
+  color: #fff;
+  font-family: monospace;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.ant {
+  position: relative;
+  width: 260px;
+  height: 110px;
+  margin-bottom: -12px;
+}
+
+.base {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 20px;
+  background: #222;
+  border-radius: 12px 12px 0 0;
+}
+
+.rod {
+  position: absolute;
+  bottom: 10px;
+  width: 30px;
+  height: 110px;
+  transform-origin: bottom center;
+  display: flex;
+  justify-content: center;
+  touch-action: none;
+}
+
+.bar {
+  width: 6px;
+  height: 100%;
+  background: #ccc;
+  border-radius: 3px;
+}
+
+#rL {
+  left: 105px;
+  transform: rotate(-35deg);
+}
+
+#rR {
+  left: 125px;
+  transform: rotate(35deg);
+}
+
+.bmb {
+  position: absolute;
+  top: -14px;
+  width: 30px;
+  height: 22px;
+  background: radial-gradient(#bbb,#444);
+  border-radius: 50%;
+  display: none;
+}
+
+.tv {
+  background: #3b2818;
+  padding: 15px;
+  border-radius: 24px;
+  border: 4px solid #1f140c;
+  display: flex;
+  gap: 10px;
+  z-index: 2;
+}
+
+.scr {
+  position: relative;
+  width: 220px;
+  height: 170px;
+  background: #080808;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 8px solid #111;
+}
+
+/* Player do YouTube */
+
+#yt-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  z-index: 1;
+}
+
+#yt-container iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* Chuvisco e canais locais */
+
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Mensagens do televisor */
+
+.status {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 12px;
+  color: #fff;
+  background: rgba(0,0,0,.78);
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: pre-line;
+  pointer-events: none;
+}
+
+.osd {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  color: #0f0;
+  font-weight: bold;
+  text-shadow: 1px 1px #000;
+  z-index: 5;
+  pointer-events: none;
+  font-size: 9px;
+}
+
+.off {
+  position: absolute;
+  inset: 0;
+  background: #080808;
+  z-index: 6;
+}
+
+.pnl {
+  width: 75px;
+  background: #1c1c1c;
+  border-radius: 12px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: center;
+}
+
+button {
+  width: 100%;
+  padding: 8px 2px;
+  background: #333;
+  color: #fff;
+  border: 1px solid #666;
+  border-radius: 6px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 11px;
+  margin-bottom: 4px;
+  cursor: pointer;
+}
+
+.pwr {
+  background: #800;
+}
+
+.pwr.on {
+  background: #060;
+}
+
+.snd {
+  background: #444;
+}
+
+.snd.on {
+  background: #058;
+}
+
+.vol {
+  font-size: 9px;
+  color: #ddd;
+  margin: 3px 0 7px;
+  display: block;
+}
+
+#volume {
+  width: 100%;
+  height: 12px;
+  accent-color: #0f0;
+  cursor: pointer;
+}
+
+.bar-bg {
+  width: 100%;
+  height: 8px;
+  background: #000;
+  margin-top: 3px;
+}
+
+#fill {
+  width: 0;
+  height: 100%;
+  background: #0f0;
+}
+
+.box {
+  margin-top: 15px;
+  text-align: center;
+}
+
+.bbtn {
+  width: auto;
+  padding: 12px 16px;
+  border: 2px dashed #888;
+  background: #222;
+}
+
+.bbtn.on {
+  border-color: #0f0;
+  background: #131;
+}
 </style>
 </head>
+
 <body>
 
 <div class="ant">
-  <div class="rod" id="rL"><div class="bar"></div><div class="bmb" id="bL"></div></div>
-  <div class="rod" id="rR"><div class="bar"></div><div class="bmb" id="bR"></div></div>
+  <div class="rod" id="rL">
+    <div class="bar"></div>
+    <div class="bmb" id="bL"></div>
+  </div>
+
+  <div class="rod" id="rR">
+    <div class="bar"></div>
+    <div class="bmb" id="bR"></div>
+  </div>
+
   <div class="base"></div>
 </div>
 
 <div class="tv">
+
   <div class="scr">
-    <iframe id="yt"
-      title="Programação clássica"
-      allow="autoplay; encrypted-media; picture-in-picture"
-      allowfullscreen></iframe>
+
+    <div id="yt-container"></div>
+
     <canvas id="c" width="220" height="170"></canvas>
+
+    <div class="status" id="status"></div>
+
     <div class="osd" id="osd">CH 02</div>
+
     <div class="off" id="off"></div>
+
   </div>
 
   <div class="pnl">
-    <button class="pwr" id="bp" onclick="ligar()">LIGAR</button>
+
+    <button class="pwr" id="bp" onclick="ligar()">
+      LIGAR
+    </button>
 
     <div>
       <button onclick="canal(1)">CH +</button>
       <button onclick="canal(-1)">CH -</button>
-      <button class="snd" id="bs" onclick="som()">SOM: OFF</button>
+
+      <button class="snd" id="bs" onclick="som()">
+        SOM: OFF
+      </button>
 
       <label class="vol" for="volume">
         VOLUME <span id="volpct">50%</span>
       </label>
 
-      <input id="volume" type="range"
-        min="0" max="100" value="50"
-        oninput="setVolume(this.value)">
+      <input
+        id="volume"
+        type="range"
+        min="0"
+        max="100"
+        value="50"
+        oninput="setVolume(this.value)"
+      >
     </div>
 
     <div style="font-size:10px">
       SINAL <span id="sp">0%</span>
-      <div class="bar-bg"><div id="fill"></div></div>
+      <div class="bar-bg">
+        <div id="fill"></div>
+      </div>
     </div>
+
   </div>
 </div>
 
 <div class="box">
+
   <button class="bbtn" id="bb" onclick="bombril()">
     Colocar Bombril na Antena
   </button>
+
   <p style="font-size:11px;color:#aaa">
     1. Aperte LIGAR | 2. Arraste as antenas
   </p>
+
 </div>
 
 <script>
 
-// Programação clássica do YouTube + animações locais
+// PROGRAMAÇÃO DOS CANAIS
 
 var chs = [
+
   {
-    n:"CH 02 - SÁBADO ANIMADO 90",
-    video:"mMunorcrju0",
-    l:-45, r:20
+    n: "CH 02 - SÁBADO ANIMADO 90",
+    video: "mMunorcrju0",
+    l: -45,
+    r: 20
   },
+
   {
-    n:"CH 04 - CARTOON NETWORK CLÁSSICO",
-    playlist:"PLubQ2wNsM74dKgowB-rqnajPDENbPVXHW",
-    l:15, r:60
+    n: "CH 04 - CARTOON NETWORK CLÁSSICO",
+    playlist: "PLubQ2wNsM74dKgowB-rqnajPDENbPVXHW",
+    l: 15,
+    r: 60
   },
+
   {
-    n:"CH 07 - DESENHO 90",
-    t:0, l:-25, r:35
+    n: "CH 07 - DESENHO 90",
+    t: 0,
+    l: -25,
+    r: 35
   },
+
   {
-    n:"CH 09 - PLANTAO",
-    t:1, l:40, r:-20
+    n: "CH 09 - PLANTAO",
+    t: 1,
+    l: 40,
+    r: -20
   },
+
   {
-    n:"CH 13 - FORA DO AR",
-    t:2, l:-70, r:-15
+    n: "CH 13 - FORA DO AR",
+    t: 2,
+    l: -70,
+    r: -15
   }
+
 ];
 
 var on = false;
 var ci = 0;
 var bmb = false;
 var mudo = true;
+
 var aL = -35;
 var aR = 35;
+
 var q = 0;
 var f = 0;
 var volume = 50;
 
-var c = document.getElementById('c');
-var x = c.getContext('2d');
+var c = document.getElementById("c");
+var x = c.getContext("2d");
 
 var yt = null;
 var ytReady = false;
 
-// API oficial do YouTube
+// MENSAGENS DA TELEVISÃO
 
-var tag = document.createElement('script');
-tag.src = "https://www.youtube.com/iframe_api";
-document.head.appendChild(tag);
+function mensagem(texto) {
+
+  var el = document.getElementById("status");
+
+  el.innerText = texto;
+  el.style.display = "flex";
+
+}
+
+function esconderMensagem() {
+
+  document.getElementById("status").style.display = "none";
+
+}
+
+// API DO YOUTUBE
 
 window.onYouTubeIframeAPIReady = function() {
 
-  yt = new YT.Player('yt', {
+  yt = new YT.Player("yt-container", {
+
     playerVars: {
+      autoplay: 1,
+      controls: 1,
       playsinline: 1,
       rel: 0
     },
 
     events: {
+
       onReady: function() {
+
         ytReady = true;
-        if (on) loadCh();
+
+        if (on) {
+          loadCh();
+        }
+
+      },
+
+      onStateChange: function(event) {
+
+        if (!on) return;
+
+        // Reproduzindo
+
+        if (event.data === YT.PlayerState.PLAYING) {
+          esconderMensagem();
+        }
+
+        // Carregando ou aguardando
+
+        else if (
+          event.data === YT.PlayerState.BUFFERING ||
+          event.data === YT.PlayerState.UNSTARTED
+        ) {
+
+          mensagem("SINTONIZANDO...\nAGUARDE");
+
+        }
+
+        // Vídeo pausado
+
+        else if (event.data === YT.PlayerState.PAUSED) {
+
+          mensagem("TRANSMISSÃO PAUSADA");
+
+        }
+
+      },
+
+      onError: function(event) {
+
+        var codigo = event.data;
+        var texto = "ERRO NA TRANSMISSÃO";
+
+        if (codigo === 2) {
+          texto = "LINK INVÁLIDO";
+        }
+
+        else if (codigo === 5) {
+          texto = "ERRO NO REPRODUTOR";
+        }
+
+        else if (codigo === 100) {
+          texto = "VÍDEO INDISPONÍVEL";
+        }
+
+        else if (codigo === 101 || codigo === 150) {
+          texto = "VÍDEO NÃO PERMITE\nINCORPORAÇÃO";
+        }
+
+        mensagem(texto + "\nERRO: " + codigo);
+
       }
+
     }
+
   });
 
 };
 
-// Controle de volume
+// CARREGAR API
+
+var tag = document.createElement("script");
+
+tag.src = "https://www.youtube.com/iframe_api";
+
+document.head.appendChild(tag);
+
+// VOLUME
 
 function setVolume(v) {
 
   volume = Number(v);
 
-  document.getElementById('volpct').innerText =
+  document.getElementById("volpct").innerText =
     volume + "%";
 
-  if (ytReady) {
+  aplicarVolume();
 
-    yt.setVolume(Math.round(volume * q / 100));
-
-    if (volume === 0 || mudo) {
-      yt.mute();
-    } else {
-      yt.unMute();
-    }
-
-  }
 }
 
-// Qualidade do sinal
+function aplicarVolume() {
+
+  if (!ytReady) return;
+
+  yt.setVolume(
+    Math.round(volume * q / 100)
+  );
+
+  if (mudo || volume === 0) {
+    yt.mute();
+  } else {
+    yt.unMute();
+  }
+
+}
+
+// SINAL
 
 function upd() {
 
@@ -184,10 +544,11 @@ function upd() {
 
     q = 0;
 
-    document.getElementById('sp').innerText = "0%";
-    document.getElementById('fill').style.width = "0%";
+    document.getElementById("sp").innerText = "0%";
+    document.getElementById("fill").style.width = "0%";
 
     return;
+
   }
 
   var d =
@@ -201,52 +562,75 @@ function upd() {
     Math.min(100, Math.round(100 - (d / tol) * 100))
   );
 
-  document.getElementById('sp').innerText = q + "%";
-  document.getElementById('fill').style.width = q + "%";
+  document.getElementById("sp").innerText = q + "%";
 
-  if (ytReady) {
-    yt.setVolume(Math.round(volume * q / 100));
-  }
+  document.getElementById("fill").style.width =
+    q + "%";
+
+  aplicarVolume();
+
 }
 
-// Troca de canal
+// CARREGAMENTO DOS CANAIS
 
 function loadCh() {
 
   var ch = chs[ci];
 
-  document.getElementById('osd').innerText = ch.n;
+  document.getElementById("osd").innerText = ch.n;
 
-  var frame = document.getElementById('yt');
+  var player = document.getElementById("yt-container");
+
+  // Atualiza o sinal antes do volume
+
+  upd();
 
   if (ch.video || ch.playlist) {
 
-    frame.style.display = 'block';
+    // Canal externo do YouTube
+
+    c.style.display = "none";
+    player.style.display = "block";
+
+    mensagem("SINTONIZANDO...\nAGUARDE");
 
     if (ytReady) {
 
       if (ch.video) {
+
         yt.loadVideoById(ch.video);
-      } else {
+
+      }
+
+      else if (ch.playlist) {
+
         yt.loadPlaylist({
           list: ch.playlist,
-          listType: 'playlist'
+          listType: "playlist"
         });
+
       }
 
-      if (mudo) {
-        yt.mute();
-      } else {
-        yt.unMute();
-      }
-
-      yt.setVolume(Math.round(volume * q / 100));
+      aplicarVolume();
 
     }
 
-  } else {
+    else {
 
-    frame.style.display = 'none';
+      mensagem("CONECTANDO AO YOUTUBE...\nAGUARDE");
+
+    }
+
+  }
+
+  else {
+
+    // Canais gerados localmente
+
+    player.style.display = "none";
+    c.style.display = "block";
+
+    esconderMensagem();
 
     if (ytReady) {
       yt.stopVideo();
@@ -254,32 +638,44 @@ function loadCh() {
 
   }
 
-  upd();
 }
 
-// Ligar e desligar
+// LIGAR E DESLIGAR
 
 function ligar() {
 
   on = !on;
 
-  document.getElementById('off').style.display =
-    on ? 'none' : 'block';
+  document.getElementById("off").style.display =
+    on ? "none" : "block";
 
-  var b = document.getElementById('bp');
+  var b = document.getElementById("bp");
 
-  b.innerText = on ? 'DESLIGAR' : 'LIGAR';
-  b.className = on ? 'pwr on' : 'pwr';
+  b.innerText = on ? "DESLIGAR" : "LIGAR";
+
+  b.className = on ? "pwr on" : "pwr";
 
   if (on) {
+
     loadCh();
-  } else {
-    if (ytReady) yt.pauseVideo();
-    upd();
+
   }
+
+  else {
+
+    esconderMensagem();
+
+    if (ytReady) {
+      yt.pauseVideo();
+    }
+
+    upd();
+
+  }
+
 }
 
-// Som
+// SOM
 
 function som() {
 
@@ -287,23 +683,17 @@ function som() {
 
   mudo = !mudo;
 
-  if (ytReady) {
+  aplicarVolume();
 
-    if (mudo) {
-      yt.mute();
-    } else if (volume > 0) {
-      yt.unMute();
-    }
+  var b = document.getElementById("bs");
 
-  }
+  b.innerText = mudo ? "SOM: OFF" : "SOM: ON";
 
-  var b = document.getElementById('bs');
+  b.className = mudo ? "snd" : "snd on";
 
-  b.innerText = mudo ? 'SOM: OFF' : 'SOM: ON';
-  b.className = mudo ? 'snd' : 'snd on';
 }
 
-// Mudança de canal
+// MUDANÇA DE CANAL
 
 function canal(dir) {
 
@@ -312,32 +702,34 @@ function canal(dir) {
   ci = (ci + dir + chs.length) % chs.length;
 
   loadCh();
+
 }
 
-// Bombril na antena
+// BOMBRIL
 
 function bombril() {
 
   bmb = !bmb;
 
-  document.getElementById('bL').style.display =
-    bmb ? 'block' : 'none';
+  document.getElementById("bL").style.display =
+    bmb ? "block" : "none";
 
-  document.getElementById('bR').style.display =
-    bmb ? 'block' : 'none';
+  document.getElementById("bR").style.display =
+    bmb ? "block" : "none";
 
-  var b = document.getElementById('bb');
+  var b = document.getElementById("bb");
 
   b.innerText = bmb
-    ? 'Bombril Ativo (+Sinal!)'
-    : 'Colocar Bombril na Antena';
+    ? "Bombril Ativo (+Sinal!)"
+    : "Colocar Bombril na Antena";
 
-  b.className = bmb ? 'bbtn on' : 'bbtn';
+  b.className = bmb ? "bbtn on" : "bbtn";
 
   upd();
+
 }
 
-// Imagem e chuvisco
+// IMAGEM DOS CANAIS LOCAIS E CHUVISCO
 
 function loop() {
 
@@ -347,109 +739,142 @@ function loop() {
 
     var w = 220;
     var h = 170;
+
     var ch = chs[ci];
 
-    x.clearRect(0, 0, w, h);
+    if (!ch.video && !ch.playlist) {
 
-    if (ch.t === 0) {
+      x.clearRect(0, 0, w, h);
 
-      x.fillStyle = "#4af";
-      x.fillRect(0, 0, w, h);
+      // CH 07
 
-      x.fillStyle = "#282";
-      x.fillRect(0, 120, w, 50);
+      if (ch.t === 0) {
 
-      x.fillStyle = "#f40";
+        x.fillStyle = "#4af";
+        x.fillRect(0, 0, w, h);
 
-      x.fillRect(
-        (f * 2) % 220,
-        90 - Math.abs(Math.sin(f * 0.1)) * 30,
-        25,
-        30
-      );
+        x.fillStyle = "#282";
+        x.fillRect(0, 120, w, 50);
 
-    } else if (ch.t === 1) {
+        x.fillStyle = "#f40";
 
-      x.fillStyle = "#025";
-      x.fillRect(0, 0, w, h);
-
-      x.fillStyle = "#fc0";
-      x.fillRect(0, 140, w, 20);
-
-      x.fillStyle = "#000";
-
-      x.fillText(
-        "PLANTAO 90 - AJUSTE A ANTENA",
-        w - (f * 2) % 400,
-        154
-      );
-
-    } else if (ch.t === 2) {
-
-      x.fillStyle = "#222";
-      x.fillRect(0, 0, w, h);
-
-      var cols = [
-        "#fff", "#ff0", "#0ff", "#0f0",
-        "#f0f", "#f00", "#00f"
-      ];
-
-      for (var i = 0; i < 7; i++) {
-
-        x.fillStyle = cols[i];
-        x.fillRect(i * 32, 0, 32, 130);
+        x.fillRect(
+          (f * 2) % 220,
+          90 - Math.abs(Math.sin(f * 0.1)) * 30,
+          25,
+          30
+        );
 
       }
 
-    }
+      // CH 09
 
-    var id = x.getImageData(0, 0, w, h);
-    var p = id.data;
-    var ns = 1 - (q / 100);
+      else if (ch.t === 1) {
 
-    for (var i = 0; i < p.length; i += 4) {
+        x.fillStyle = "#025";
+        x.fillRect(0, 0, w, h);
 
-      if (Math.random() < ns * 0.85) {
+        x.fillStyle = "#fc0";
+        x.fillRect(0, 140, w, 20);
 
-        var v = Math.random() * 255;
+        x.fillStyle = "#000";
 
-        p[i] = p[i+1] = p[i+2] = v;
-        p[i+3] = 235;
+        x.fillText(
+          "PLANTAO 90 - AJUSTE A ANTENA",
+          w - (f * 2) % 400,
+          154
+        );
 
       }
 
-    }
+      // CH 13
 
-    x.putImageData(id, 0, 0);
+      else if (ch.t === 2) {
+
+        x.fillStyle = "#222";
+        x.fillRect(0, 0, w, h);
+
+        var cols = [
+          "#fff", "#ff0", "#0ff", "#0f0",
+          "#f0f", "#f00", "#00f"
+        ];
+
+        for (var i = 0; i < 7; i++) {
+
+          x.fillStyle = cols[i];
+
+          x.fillRect(
+            i * 32,
+            0,
+            32,
+            130
+          );
+
+        }
+
+      }
+
+      // EFEITO DE CHUVISCO
+
+      var id = x.getImageData(0, 0, w, h);
+
+      var p = id.data;
+
+      var ns = 1 - (q / 100);
+
+      for (var i = 0; i < p.length; i += 4) {
+
+        if (Math.random() < ns * 0.85) {
+
+          var v = Math.random() * 255;
+
+          p[i] = v;
+          p[i+1] = v;
+          p[i+2] = v;
+          p[i+3] = 235;
+
+        }
+
+      }
+
+      x.putImageData(id, 0, 0);
+
+    }
 
   }
 
   requestAnimationFrame(loop);
+
 }
 
 loop();
 
-// Movimento das antenas
+// MOVIMENTO DAS ANTENAS
 
 function drag(id, isL) {
 
   var el = document.getElementById(id);
+
   var dr = false;
 
-  el.addEventListener('touchstart', function(e) {
+  el.addEventListener("touchstart", function(e) {
+
     dr = true;
     e.preventDefault();
-  }, {passive: false});
 
-  el.addEventListener('mousedown', function() {
+  }, { passive: false });
+
+  el.addEventListener("mousedown", function() {
+
     dr = true;
+
   });
 
-  window.addEventListener('touchend', function() {
+  window.addEventListener("touchend", function() {
     dr = false;
   });
 
-  window.addEventListener('mouseup', function() {
+  window.addEventListener("mouseup", function() {
     dr = false;
   });
 
@@ -470,33 +895,43 @@ function drag(id, isL) {
 
     if (isL) {
       aL = a;
-    } else {
+    }
+
+    else {
       aR = a;
     }
 
     upd();
+
   }
 
-  window.addEventListener('touchmove', function(e) {
+  window.addEventListener("touchmove", function(e) {
+
     if (dr) {
+
       move(
         e.touches[0].clientX,
         e.touches[0].clientY
       );
+
     }
+
   });
 
-  window.addEventListener('mousemove', function(e) {
+  window.addEventListener("mousemove", function(e) {
+
     if (dr) {
       move(e.clientX, e.clientY);
     }
+
   });
 
 }
 
-drag('rL', true);
-drag('rR', false);
+drag("rL", true);
+drag("rR", false);
 
 </script>
+
 </body>
 </html>
