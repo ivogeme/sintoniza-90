@@ -2,17 +2,17 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sintonizar 90</title>
 <style>
 *{box-sizing:border-box;user-select:none}
-body{margin:0;background:#141210;color:#fff;font-family:monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;touch-action:none}
+body{margin:0;background:#141210;color:#fff;font-family:monospace;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh}
 .ant{position:relative;width:260px;height:110px;margin-bottom:-12px}
 .base{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:60px;height:20px;background:#222;border-radius:12px 12px 0 0}
-.rod{position:absolute;bottom:10px;width:24px;height:110px;transform-origin:bottom center;display:flex;justify-content:center}
+.rod{position:absolute;bottom:10px;width:30px;height:110px;transform-origin:bottom center;display:flex;justify-content:center;touch-action:none}
 .bar{width:6px;height:100%;background:#ccc;border-radius:3px}
-#rL{left:108px;transform:rotate(-35deg)}
-#rR{left:128px;transform:rotate(35deg)}
+#rL{left:105px;transform:rotate(-35deg)}
+#rR{left:125px;transform:rotate(35deg)}
 .bmb{position:absolute;top:-14px;width:30px;height:22px;background:radial-gradient(#bbb,#444);border-radius:50%;display:none}
 .tv{background:#3b2818;padding:15px;border-radius:24px;border:4px solid #1f140c;display:flex;gap:10px;z-index:2}
 .scr{position:relative;width:220px;height:170px;background:#080808;border-radius:22px;overflow:hidden;border:8px solid #111}
@@ -20,21 +20,23 @@ canvas{width:100%;height:100%;display:block}
 .osd{position:absolute;top:10px;left:12px;color:#0f0;font-weight:bold;text-shadow:1px 1px #000}
 .off{position:absolute;inset:0;background:#080808;z-index:5}
 .pnl{width:75px;background:#1c1c1c;border-radius:12px;padding:8px;display:flex;flex-direction:column;justify-content:space-between;text-align:center}
-button{width:100%;padding:8px 2px;background:#333;color:#fff;border:1px solid #666;border-radius:6px;font-family:inherit;font-weight:bold;font-size:11px;margin-bottom:5px}
+button{width:100%;padding:10px 2px;background:#333;color:#fff;border:1px solid #666;border-radius:6px;font-family:inherit;font-weight:bold;font-size:11px;margin-bottom:5px;cursor:pointer}
 .pwr{background:#800}.pwr.on{background:#060}
 .bar-bg{width:100%;height:8px;background:#000;margin-top:3px}
 #fill{width:0;height:100%;background:#0f0}
 .box{margin-top:15px;text-align:center}
-.bbtn{width:auto;padding:10px 16px;border:2px dashed #888;background:#222}
+.bbtn{width:auto;padding:12px 16px;border:2px dashed #888;background:#222}
 .bbtn.on{border-color:#0f0;background:#131}
 </style>
 </head>
 <body>
+
 <div class="ant">
   <div class="rod" id="rL"><div class="bar"></div><div class="bmb" id="bL"></div></div>
   <div class="rod" id="rR"><div class="bar"></div><div class="bmb" id="bR"></div></div>
   <div class="base"></div>
 </div>
+
 <div class="tv">
   <div class="scr">
     <canvas id="c" width="220" height="170"></canvas>
@@ -42,65 +44,124 @@ button{width:100%;padding:8px 2px;background:#333;color:#fff;border:1px solid #6
     <div class="off" id="off"></div>
   </div>
   <div class="pnl">
-    <button class="pwr" id="bp">LIGAR</button>
-    <div><button id="bu">CH +</button><button id="bd">CH -</button></div>
+    <button class="pwr" id="bp" onclick="ligar()">LIGAR</button>
+    <div>
+      <button onclick="canal(1)">CH +</button>
+      <button onclick="canal(-1)">CH -</button>
+    </div>
     <div style="font-size:10px">SINAL <span id="sp">0%</span><div class="bar-bg"><div id="fill"></div></div></div>
   </div>
 </div>
+
 <div class="box">
-  <button class="bbtn" id="bb">Colocar Bombril na Antena</button>
-  <p style="font-size:11px;color:#aaa">Ligue a TV, arraste as antenas e use o Bombril!</p>
+  <button class="bbtn" id="bb" onclick="bombril()">Colocar Bombril na Antena</button>
+  <p style="font-size:11px;color:#aaa">1. Aperte LIGAR | 2. Arraste as antenas</p>
 </div>
+
 <script>
-const chs=[
-  {n:"CH 02 - DESENHO",t:0,l:-45,r:20},
-  {n:"CH 04 - JORNAL",t:1,l:15,r:60},
-  {n:"CH 07 - FORA DO AR",t:2,l:-70,r:-15}
+var chs = [
+  {n:"CH 02 - DESENHO", t:0, l:-45, r:20},
+  {n:"CH 04 - JORNAL", t:1, l:15, r:60},
+  {n:"CH 07 - FORA DO AR", t:2, l:-70, r:-15}
 ];
-let on=0,ci=0,bmb=0,aL=-35,aR=35,q=0,f=0;
-const c=document.getElementById('c'),x=c.getContext('2d');
-function upd(){
-  if(!on){q=0;document.getElementById('sp').innerText="0%";document.getElementById('fill').style.width="0";return;}
-  let d=Math.abs(aL-chs[ci].l)+Math.abs(aR-chs[ci].r);
-  q=Math.max(0,Math.min(100,Math.round(100-(d/(bmb?170:80))*100)));
-  document.getElementById('sp').innerText=q+"%";
-  document.getElementById('fill').style.width=q+"%";
+var on = false, ci = 0, bmb = false, aL = -35, aR = 35, q = 0, f = 0;
+var c = document.getElementById('c');
+var x = c.getContext('2d');
+
+function upd() {
+  if (!on) {
+    q = 0;
+    document.getElementById('sp').innerText = "0%";
+    document.getElementById('fill').style.width = "0%";
+    return;
+  }
+  var d = Math.abs(aL - chs[ci].l) + Math.abs(aR - chs[ci].r);
+  var tol = bmb ? 170 : 80;
+  q = Math.max(0, Math.min(100, Math.round(100 - (d / tol) * 100)));
+  document.getElementById('sp').innerText = q + "%";
+  document.getElementById('fill').style.width = q + "%";
 }
-function loop(){
-  if(on){
-    f++;let w=220,h=170,t=chs[ci].t;
-    x.fillStyle=t==0?"#4af":t==1?"#025":"#222";x.fillRect(0,0,w,h);
-    if(t==0){x.fillStyle="#282";x.fillRect(0,120,w,50);x.fillStyle="#f40";x.fillRect((f*2)%220,90-Math.abs(Math.sin(f*.1))*30,25,30);}
-    if(t==1){x.fillStyle="#fc0";x.fillRect(0,140,w,20);x.fillStyle="#000";x.fillText("PLANTAO 90 - AJUSTE A ANTENA",w-(f*2)%400,154);}
-    if(t==2){["#fff","#ff0","#0ff","#0f0","#f0f","#f00","#00f"].forEach((col,i)=>{x.fillStyle=col;x.fillRect(i*32,0,32,130);});}
-    let id=x.getImageData(0,0,w,h),p=id.data,ns=1-(q/100);
-    for(let i=0;i<p.length;i+=4)if(Math.random()<ns*.85){let v=Math.random()*255;p[i]=p[i+1]=p[i+2]=v;}
-    x.putImageData(id,0,0);
+
+function ligar() {
+  on = !on;
+  document.getElementById('off').style.display = on ? 'none' : 'block';
+  var b = document.getElementById('bp');
+  b.innerText = on ? 'DESLIGAR' : 'LIGAR';
+  b.className = on ? 'pwr on' : 'pwr';
+  upd();
+}
+
+function canal(dir) {
+  if (!on) return;
+  ci = (ci + dir + chs.length) % chs.length;
+  document.getElementById('osd').innerText = chs[ci].n;
+  upd();
+}
+
+function bombril() {
+  bmb = !bmb;
+  document.getElementById('bL').style.display = bmb ? 'block' : 'none';
+  document.getElementById('bR').style.display = bmb ? 'block' : 'none';
+  var b = document.getElementById('bb');
+  b.innerText = bmb ? 'Bombril Ativo (+Sinal!)' : 'Colocar Bombril na Antena';
+  b.className = bmb ? 'bbtn on' : 'bbtn';
+  upd();
+}
+
+function loop() {
+  if (on) {
+    f++;
+    var w = 220, h = 170, t = chs[ci].t;
+    x.fillStyle = t == 0 ? "#4af" : (t == 1 ? "#025" : "#222");
+    x.fillRect(0, 0, w, h);
+    
+    if (t == 0) {
+      x.fillStyle = "#282"; x.fillRect(0, 120, w, 50);
+      x.fillStyle = "#f40"; x.fillRect((f * 2) % 220, 90 - Math.abs(Math.sin(f * 0.1)) * 30, 25, 30);
+    }
+    if (t == 1) {
+      x.fillStyle = "#fc0"; x.fillRect(0, 140, w, 20);
+      x.fillStyle = "#000"; x.fillText("PLANTAO 90 - AJUSTE A ANTENA", w - (f * 2) % 400, 154);
+    }
+    if (t == 2) {
+      var cols = ["#fff", "#ff0", "#0ff", "#0f0", "#f0f", "#f00", "#00f"];
+      for (var i = 0; i < 7; i++) { x.fillStyle = cols[i]; x.fillRect(i * 32, 0, 32, 130); }
+    }
+    
+    var id = x.getImageData(0, 0, w, h), p = id.data, ns = 1 - (q / 100);
+    for (var i = 0; i < p.length; i += 4) {
+      if (Math.random() < ns * 0.85) {
+        var v = Math.random() * 255;
+        p[i] = p[i+1] = p[i+2] = v;
+      }
+    }
+    x.putImageData(id, 0, 0);
   }
   requestAnimationFrame(loop);
 }
 loop();
-document.getElementById('bp').onclick=()=>{
-  on=!on;document.getElementById('off').style.display=on?'none':'block';
-  let b=document.getElementById('bp');b.innerText=on?'DESLIGAR':'LIGAR';b.classList.toggle('on',on);upd();
-};
-document.getElementById('bu').onclick=()=>{if(on){ci=(ci+1)%chs.length;document.getElementById('osd').innerText=chs[ci].n;upd();}};
-document.getElementById('bd').onclick=()=>{if(on){ci=(ci+2)%chs.length;document.getElementById('osd').innerText=chs[ci].n;upd();}};
-document.getElementById('bb').onclick=()=>{
-  bmb=!bmb;document.getElementById('bL').style.display=document.getElementById('bR').style.display=bmb?'block':'none';
-  let b=document.getElementById('bb');b.innerText=bmb?'Bombril Ativo (+Sinal!)':'Colocar Bombril na Antena';b.classList.toggle('on',bmb);upd();
-};
-function drag(id,isL){
-  let el=document.getElementById(id),dr=0;
-  el.ontouchstart=el.onmousedown=e=>{dr=1;e.preventDefault();};
-  window.ontouchend=window.onmouseup=()=>dr=0;
-  window.ontouchmove=window.onmousemove=e=>{
-    if(!dr)return;let rc=el.getBoundingClientRect(),pt=e.touches?e.touches:e;
-    let a=Math.max(-85,Math.min(85,Math.atan2(pt.clientX-(rc.left+12),rc.bottom-pt.clientY)*57.3));
-    el.style.transform=`rotate(${a}deg)`;if(isL)aL=a;else aR=a;upd();
-  };
+
+function drag(id, isL) {
+  var el = document.getElementById(id), dr = false;
+  el.addEventListener('touchstart', function(e) { dr = true; e.preventDefault(); }, {passive: false});
+  el.addEventListener('mousedown', function() { dr = true; });
+  window.addEventListener('touchend', function() { dr = false; });
+  window.addEventListener('mouseup', function() { dr = false; });
+  
+  function move(cx, cy) {
+    if (!dr) return;
+    var rc = el.getBoundingClientRect();
+    var a = Math.atan2(cx - (rc.left + 15), rc.bottom - cy) * 57.3;
+    a = Math.max(-85, Math.min(85, a));
+    el.style.transform = "rotate(" + a + "deg)";
+    if (isL) aL = a; else aR = a;
+    upd();
+  }
+  window.addEventListener('touchmove', function(e) { if (dr) move(e.touches[0].clientX, e.touches[0].clientY); });
+  window.addEventListener('mousemove', function(e) { if (dr) move(e.clientX, e.clientY); });
 }
-drag('rL',1);drag('rR',0);
+drag('rL', true);
+drag('rR', false);
 </script>
 </body>
 </html>
