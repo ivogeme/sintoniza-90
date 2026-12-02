@@ -116,7 +116,7 @@ body {
   border: 0;
 }
 
-/* Chuvisco e canais locais */
+/* Canvas de imagem e chuvisco */
 
 canvas {
   position: absolute;
@@ -124,10 +124,11 @@ canvas {
   width: 100%;
   height: 100%;
   pointer-events: none;
-  z-index: 2;
+  z-index: 3;
+  display: none;
 }
 
-/* Mensagens do televisor */
+/* Mensagens */
 
 .status {
   position: absolute;
@@ -255,6 +256,7 @@ button {
 <body>
 
 <div class="ant">
+
   <div class="rod" id="rL">
     <div class="bar"></div>
     <div class="bmb" id="bL"></div>
@@ -266,6 +268,7 @@ button {
   </div>
 
   <div class="base"></div>
+
 </div>
 
 <div class="tv">
@@ -291,7 +294,9 @@ button {
     </button>
 
     <div>
+
       <button onclick="canal(1)">CH +</button>
+
       <button onclick="canal(-1)">CH -</button>
 
       <button class="snd" id="bs" onclick="som()">
@@ -310,16 +315,21 @@ button {
         value="50"
         oninput="setVolume(this.value)"
       >
+
     </div>
 
     <div style="font-size:10px">
+
       SINAL <span id="sp">0%</span>
+
       <div class="bar-bg">
         <div id="fill"></div>
       </div>
+
     </div>
 
   </div>
+
 </div>
 
 <div class="box">
@@ -336,42 +346,52 @@ button {
 
 <script>
 
+// ========================================
 // PROGRAMAÇÃO DOS CANAIS
+// ========================================
 
 var chs = [
+
   {
     n: "CH 02 - SÁBADO ANIMADO SBT",
     video: "uZV2gGv-bug",
     l: -45,
     r: 20
   },
+
   {
     n: "CH 04 - CARTOON NETWORK BRASIL",
     video: "WpMK9WnsZnM",
     l: 15,
     r: 60
   },
+
   {
     n: "CH 07 - DESENHO 90",
     t: 0,
     l: -25,
     r: 35
   },
+
   {
     n: "CH 09 - PLANTAO",
     t: 1,
     l: 40,
     r: -20
   },
+
   {
     n: "CH 13 - FORA DO AR",
     t: 2,
     l: -70,
     r: -15
   }
+
 ];
 
-
+// ========================================
+// VARIÁVEIS
+// ========================================
 
 var on = false;
 var ci = 0;
@@ -391,7 +411,15 @@ var x = c.getContext("2d");
 var yt = null;
 var ytReady = false;
 
-// MENSAGENS DA TELEVISÃO
+var youtubePlaying = false;
+var currentMediaId = null;
+
+// Identificador da troca de canal
+var channelVersion = 0;
+
+// ========================================
+// MENSAGENS
+// ========================================
 
 function mensagem(texto) {
 
@@ -408,7 +436,9 @@ function esconderMensagem() {
 
 }
 
+// ========================================
 // API DO YOUTUBE
+// ========================================
 
 window.onYouTubeIframeAPIReady = function() {
 
@@ -437,34 +467,73 @@ window.onYouTubeIframeAPIReady = function() {
 
         if (!on) return;
 
-        // Reproduzindo
+        var ch = chs[ci];
 
-        if (event.data === YT.PlayerState.PLAYING) {
-          esconderMensagem();
+        // Eventos de canais locais são ignorados
+        if (!ch.video && !ch.playlist) return;
+
+        // Ignora eventos de vídeos antigos
+        if (
+          ch.video &&
+          yt.getVideoData().video_id !== currentMediaId
+        ) {
+          return;
         }
 
-        // Carregando ou aguardando
+        if (event.data === YT.PlayerState.PLAYING) {
+
+          youtubePlaying = true;
+
+          c.style.display = "block";
+
+          esconderMensagem();
+
+        }
 
         else if (
           event.data === YT.PlayerState.BUFFERING ||
           event.data === YT.PlayerState.UNSTARTED
         ) {
 
+          youtubePlaying = false;
+
+          c.style.display = "none";
+
           mensagem("SINTONIZANDO...\nAGUARDE");
 
         }
 
-        // Vídeo pausado
-
         else if (event.data === YT.PlayerState.PAUSED) {
 
+          youtubePlaying = false;
+
+          c.style.display = "none";
+
           mensagem("TRANSMISSÃO PAUSADA");
+
+        }
+
+        else if (event.data === YT.PlayerState.ENDED) {
+
+          youtubePlaying = false;
+
+          c.style.display = "none";
 
         }
 
       },
 
       onError: function(event) {
+
+        if (!on) return;
+
+        var ch = chs[ci];
+
+        if (!ch.video && !ch.playlist) return;
+
+        youtubePlaying = false;
+
+        c.style.display = "none";
 
         var codigo = event.data;
         var texto = "ERRO NA TRANSMISSÃO";
@@ -495,7 +564,9 @@ window.onYouTubeIframeAPIReady = function() {
 
 };
 
+// ========================================
 // CARREGAR API
+// ========================================
 
 var tag = document.createElement("script");
 
@@ -503,7 +574,9 @@ tag.src = "https://www.youtube.com/iframe_api";
 
 document.head.appendChild(tag);
 
+// ========================================
 // VOLUME
+// ========================================
 
 function setVolume(v) {
 
@@ -526,13 +599,17 @@ function aplicarVolume() {
 
   if (mudo || volume === 0) {
     yt.mute();
-  } else {
+  }
+
+  else {
     yt.unMute();
   }
 
 }
 
+// ========================================
 // SINAL
+// ========================================
 
 function upd() {
 
@@ -541,6 +618,7 @@ function upd() {
     q = 0;
 
     document.getElementById("sp").innerText = "0%";
+
     document.getElementById("fill").style.width = "0%";
 
     return;
@@ -567,26 +645,37 @@ function upd() {
 
 }
 
+// ========================================
 // CARREGAMENTO DOS CANAIS
+// ========================================
 
 function loadCh() {
 
   var ch = chs[ci];
 
+  channelVersion++;
+
   document.getElementById("osd").innerText = ch.n;
 
   var player = document.getElementById("yt-container");
 
-  // Atualiza o sinal antes do volume
+  youtubePlaying = false;
+
+  currentMediaId = ch.video || null;
+
+  // Atualiza o sinal
 
   upd();
 
   if (ch.video || ch.playlist) {
 
-    // Canal externo do YouTube
+    // CANAIS DO YOUTUBE
+
+    player.style.display = "block";
 
     c.style.display = "none";
-    player.style.display = "block";
+
+    x.clearRect(0, 0, c.width, c.height);
 
     mensagem("SINTONIZANDO...\nAGUARDE");
 
@@ -598,7 +687,7 @@ function loadCh() {
 
       }
 
-      else if (ch.playlist) {
+      else {
 
         yt.loadPlaylist({
           list: ch.playlist,
@@ -621,12 +710,15 @@ function loadCh() {
 
   else {
 
-    // Canais gerados localmente
+    // CANAIS LOCAIS
 
     player.style.display = "none";
+
     c.style.display = "block";
 
     esconderMensagem();
+
+    x.clearRect(0, 0, c.width, c.height);
 
     if (ytReady) {
       yt.stopVideo();
@@ -636,7 +728,9 @@ function loadCh() {
 
 }
 
+// ========================================
 // LIGAR E DESLIGAR
+// ========================================
 
 function ligar() {
 
@@ -659,7 +753,13 @@ function ligar() {
 
   else {
 
+    channelVersion++;
+
+    youtubePlaying = false;
+
     esconderMensagem();
+
+    c.style.display = "none";
 
     if (ytReady) {
       yt.pauseVideo();
@@ -671,7 +771,9 @@ function ligar() {
 
 }
 
+// ========================================
 // SOM
+// ========================================
 
 function som() {
 
@@ -689,7 +791,9 @@ function som() {
 
 }
 
-// MUDANÇA DE CANAL
+// ========================================
+// TROCA DE CANAIS
+// ========================================
 
 function canal(dir) {
 
@@ -701,7 +805,9 @@ function canal(dir) {
 
 }
 
+// ========================================
 // BOMBRIL
+// ========================================
 
 function bombril() {
 
@@ -725,7 +831,9 @@ function bombril() {
 
 }
 
-// IMAGEM DOS CANAIS LOCAIS E CHUVISCO
+// ========================================
+// IMAGEM E CHUVISCO
+// ========================================
 
 function loop() {
 
@@ -738,7 +846,60 @@ function loop() {
 
     var ch = chs[ci];
 
-    if (!ch.video && !ch.playlist) {
+    var isYouTube = !!(ch.video || ch.playlist);
+
+    // ====================================
+    // CANAIS DO YOUTUBE
+    // ====================================
+
+    if (isYouTube) {
+
+      if (youtubePlaying) {
+
+        c.style.display = "block";
+
+        x.clearRect(0, 0, w, h);
+
+        var id = x.createImageData(w, h);
+
+        var p = id.data;
+
+        var ns = 1 - (q / 100);
+
+        for (var i = 0; i < p.length; i += 4) {
+
+          if (Math.random() < ns * 0.85) {
+
+            var v = Math.random() * 255;
+
+            p[i] = v;
+            p[i+1] = v;
+            p[i+2] = v;
+            p[i+3] = 235;
+
+          }
+
+        }
+
+        x.putImageData(id, 0, 0);
+
+      }
+
+      else {
+
+        c.style.display = "none";
+
+      }
+
+    }
+
+    // ====================================
+    // CANAIS LOCAIS
+    // ====================================
+
+    else {
+
+      c.style.display = "block";
 
       x.clearRect(0, 0, w, h);
 
@@ -810,7 +971,7 @@ function loop() {
 
       }
 
-      // EFEITO DE CHUVISCO
+      // CHUVISCO LOCAL
 
       var id = x.getImageData(0, 0, w, h);
 
@@ -845,7 +1006,9 @@ function loop() {
 
 loop();
 
+// ========================================
 // MOVIMENTO DAS ANTENAS
+// ========================================
 
 function drag(id, isL) {
 
@@ -856,6 +1019,7 @@ function drag(id, isL) {
   el.addEventListener("touchstart", function(e) {
 
     dr = true;
+
     e.preventDefault();
 
   }, { passive: false });
@@ -867,11 +1031,15 @@ function drag(id, isL) {
   });
 
   window.addEventListener("touchend", function() {
+
     dr = false;
+
   });
 
   window.addEventListener("mouseup", function() {
+
     dr = false;
+
   });
 
   function move(cx, cy) {
@@ -890,11 +1058,15 @@ function drag(id, isL) {
     el.style.transform = "rotate(" + a + "deg)";
 
     if (isL) {
+
       aL = a;
+
     }
 
     else {
+
       aR = a;
+
     }
 
     upd();
@@ -917,7 +1089,9 @@ function drag(id, isL) {
   window.addEventListener("mousemove", function(e) {
 
     if (dr) {
+
       move(e.clientX, e.clientY);
+
     }
 
   });
